@@ -12,7 +12,7 @@
 - `docs/googlede6a9549483e5636.html` は Google Search Console の所有権確認ファイル。消すと所有権が外れる。
 
 ## 作業の前に
-- `DEVELOPMENT.md` を読む（ファイル構成・単位・実装のメモ・公開の手順がある）。
+- `docs/development.md` を読む（ファイル構成・単位・実装のメモ・公開の手順がある）。
 - 画面・README の色・字体・文言・配置は kotaooka/qc-workbench の `DESIGN.md` に従う。
 
 ## push する前に（CI と同じ確認。すべて通るまで push しない）

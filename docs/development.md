@@ -1,8 +1,8 @@
-# 開発者向け情報
+# 開発者向け情報（gdt-drill）
 
-アプリの仕組み、ビルド、テスト、問題の追加、リリースの手順です。利用方法は [README.md](README.md) を参照してください。
+アプリの仕組み、ビルド、テスト、問題の追加、リリースの手順です。利用方法は [README.md](../README.md) を参照してください。
 
-## 構成
+## ファイル構成
 
 画面・問題・数値表は `src/` に分かれており、`tools/build.py` で1つの HTML（`docs/index.html`）にまとめます。この HTML が Web 版（GitHub Pages）で、Android アプリにも同梱されます。画面側は外部ライブラリを使わず、解答記録は端末内（localStorage）だけに保存します。外部と通信するのは、設定の「更新の確認」で GitHub の API（最新リリースの版名）を読むときだけです（「GitHub で報告」や各種リンクは、ブラウザで GitHub などのページを開くだけです）。
 
@@ -37,7 +37,62 @@ android/          Android アプリ（WebView で docs/index.html を表示）
 screenshots/      README の画面写真（home・drawing・lab・reader・diag）と SNS 共有用の画像（og.png）
 ```
 
-## ビルドとテスト
+## 更新して公開するとき
+
+1. `src/res.js` の `APP.version`・`APP.date`・`history` を更新する（1行で簡潔に）。
+2. `python tools/build.py` を実行し、テストを通す。
+3. `git add -A`、`git commit`、`git push`。
+4. GitHub の Releases で、`APP.version` に `v` を付けたタグ（例：`APP.version` が `0.6.2` なら `v0.6.2`）を作って公開する。数分後に `gdt-drill.apk` が自動で添付される。
+
+タグ名は必ず `APP.version` と一致させてください。アプリの「更新の確認」は最新リリースのタグ名と `APP.version` を比べるため、ずれていると、最新版でも「新しい版があります」と表示され続けます。タグは `v` と数字・ピリオドだけにします（`v0.6.2-beta` などは版名として読めません）。
+
+Web 版（GitHub Pages）は、`docs/index.html` を push した時点で更新されます。
+
+### Android アプリ
+
+`android/` は、`docs/index.html` を WebView で表示するアプリです。
+
+| ファイル | 役割 |
+|---|---|
+| `Boot.java` | 起動の入口。前回エラーで終了していれば内容を表示し、セーフモードで開ける |
+| `App.java` | 予期しないエラーの内容を保存する |
+| `MainActivity.java` | WebView の表示、戻るボタン、外部リンクを外部ブラウザで開く |
+| `Bridge.java` | Web から `window.GDTApp` として呼ぶ機能（通知の設定、今日の解答数の受け渡し、実力診断の結果の画像の保存） |
+| `Reminder.java` | 毎日のリマインダー通知の予約と表示 |
+
+権限：`INTERNET`、`POST_NOTIFICATIONS`（Android 13 以降、通知をオンにしたときに許可を求める）、`RECEIVE_BOOT_COMPLETED`（再起動後に通知を予約し直す）、`VIBRATE`。正確なアラームの権限は使わないため、通知は数分遅れることがあります。
+
+#### ビルド（GitHub Actions）
+
+`.github/workflows/android.yml` が APK を作ります。
+
+- `main` への push：Actions の実行結果（Artifacts）に `gdt-drill-apk` を置きます。
+- リリースの公開：そのリリースに `gdt-drill.apk` を添付します。
+- 版数（versionCode）は「100＋実行番号」、版名（versionName）はリリースのタグ名です。
+
+#### 署名の設定
+
+署名鍵はリポジトリに入れていません（第三者が同じ署名の APK を作れないようにするため）。Settings → Secrets and variables → Actions に次の4つを登録します。
+
+| 名前 | 内容 |
+|---|---|
+| `KEYSTORE_BASE64` | 署名鍵ファイルを Base64 にした文字列 |
+| `KEYSTORE_PASSWORD` | 鍵ストアのパスワード |
+| `KEY_ALIAS` | 鍵の別名 |
+| `KEY_PASSWORD` | 鍵のパスワード |
+
+```powershell
+# 鍵ファイルを Base64 にしてクリップボードへ（Windows PowerShell）
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("E:\path\to\gdt.keystore")) | Set-Clipboard
+```
+
+手元でビルドする場合は、`android/keystore.properties`（.gitignore 済み）に `storeFile`・`storePassword`・`keyAlias`・`keyPassword` を書きます。`storeFile` は絶対パスで書いてください（相対パスは `android/app/` から見た位置になります）。鍵をなくすと、既存のアプリに上書き更新できなくなります。
+
+### バージョン
+
+`src/res.js` の `APP.version` で管理し、アプリの設定画面と最下部に表示しています。形式は `メジャー.マイナー.パッチ`（例 `0.6.2`）で、更新の確認では数字ごとに大小を比べます（`0.6.10` は `0.6.9` より新しい）。
+
+## テスト
 
 必要なもの：Python 3、Node.js（外部パッケージは不要）。コマンドはリポジトリ直下で実行します。
 
@@ -51,7 +106,9 @@ node tests/calcbias.js         # 計算問題で、正解が選択肢の何番�
 
 `src/` を編集したら `python tools/build.py` を実行し、`docs/index.html` も一緒にコミットしてください。`main` への push で GitHub Actions（`.github/workflows/test.yml`）が同じ検査を行い、`docs/index.html` がビルド結果と一致しているかも確認します。
 
-## 問題の追加
+## 実装のメモ
+
+### 問題の追加
 
 **知識問題**：`src/bank.js` の `KB` に次の形式で追加します。選択肢は先頭が正解で、表示時にシャッフルされます。分類キーは `CATS` を参照してください。
 
@@ -85,68 +142,13 @@ node tests/calcbias.js         # 計算問題で、正解が選択肢の何番�
 
 **実力診断の画像**：`play.js` の `diagCanvas()` が canvas に描きます。Web 版はファイルの共有（`navigator.share`）か、ダウンロードで保存します。Android アプリは `GDTApp.saveImage(base64, ファイル名)` で、Android 10 以降は「ピクチャ／幾何公差ドリル」、8〜9 はアプリ専用の画像フォルダに保存します（ストレージの権限は不要）。氏名は localStorage の `gdt-name` に保存します。
 
-## Android アプリ
+### ライセンス
 
-`android/` は、`docs/index.html` を WebView で表示するアプリです。
-
-| ファイル | 役割 |
-|---|---|
-| `Boot.java` | 起動の入口。前回エラーで終了していれば内容を表示し、セーフモードで開ける |
-| `App.java` | 予期しないエラーの内容を保存する |
-| `MainActivity.java` | WebView の表示、戻るボタン、外部リンクを外部ブラウザで開く |
-| `Bridge.java` | Web から `window.GDTApp` として呼ぶ機能（通知の設定、今日の解答数の受け渡し、実力診断の結果の画像の保存） |
-| `Reminder.java` | 毎日のリマインダー通知の予約と表示 |
-
-権限：`INTERNET`、`POST_NOTIFICATIONS`（Android 13 以降、通知をオンにしたときに許可を求める）、`RECEIVE_BOOT_COMPLETED`（再起動後に通知を予約し直す）、`VIBRATE`。正確なアラームの権限は使わないため、通知は数分遅れることがあります。
-
-### ビルド（GitHub Actions）
-
-`.github/workflows/android.yml` が APK を作ります。
-
-- `main` への push：Actions の実行結果（Artifacts）に `gdt-drill-apk` を置きます。
-- リリースの公開：そのリリースに `gdt-drill.apk` を添付します。
-- 版数（versionCode）は「100＋実行番号」、版名（versionName）はリリースのタグ名です。
-
-### 署名の設定
-
-署名鍵はリポジトリに入れていません（第三者が同じ署名の APK を作れないようにするため）。Settings → Secrets and variables → Actions に次の4つを登録します。
-
-| 名前 | 内容 |
-|---|---|
-| `KEYSTORE_BASE64` | 署名鍵ファイルを Base64 にした文字列 |
-| `KEYSTORE_PASSWORD` | 鍵ストアのパスワード |
-| `KEY_ALIAS` | 鍵の別名 |
-| `KEY_PASSWORD` | 鍵のパスワード |
-
-```powershell
-# 鍵ファイルを Base64 にしてクリップボードへ（Windows PowerShell）
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("E:\path\to\gdt.keystore")) | Set-Clipboard
-```
-
-手元でビルドする場合は、`android/keystore.properties`（.gitignore 済み）に `storeFile`・`storePassword`・`keyAlias`・`keyPassword` を書きます。`storeFile` は絶対パスで書いてください（相対パスは `android/app/` から見た位置になります）。鍵をなくすと、既存のアプリに上書き更新できなくなります。
-
-## リリース手順
-
-1. `src/res.js` の `APP.version`・`APP.date`・`history` を更新する（1行で簡潔に）。
-2. `python tools/build.py` を実行し、テストを通す。
-3. `git add -A`、`git commit`、`git push`。
-4. GitHub の Releases で、`APP.version` に `v` を付けたタグ（例：`APP.version` が `0.6.2` なら `v0.6.2`）を作って公開する。数分後に `gdt-drill.apk` が自動で添付される。
-
-タグ名は必ず `APP.version` と一致させてください。アプリの「更新の確認」は最新リリースのタグ名と `APP.version` を比べるため、ずれていると、最新版でも「新しい版があります」と表示され続けます。タグは `v` と数字・ピリオドだけにします（`v0.6.2-beta` などは版名として読めません）。
-
-Web 版（GitHub Pages）は、`docs/index.html` を push した時点で更新されます。
-
-## バージョン
-
-`src/res.js` の `APP.version` で管理し、アプリの設定画面と最下部に表示しています。形式は `メジャー.マイナー.パッチ`（例 `0.6.2`）で、更新の確認では数字ごとに大小を比べます（`0.6.10` は `0.6.9` より新しい）。
-
-## ライセンス
-
-[MIT License](LICENSE)。問題・解説・図も同じライセンスで公開しています（規格の本文や図は含みません）。
+[MIT License](../LICENSE)。問題・解説・図も同じライセンスで公開しています（規格の本文や図は含みません）。
 
 ## コードの根拠（規格・資料）
 
-コードの各所が依っている規格・表・資料。`` の中はその根拠を使う宣言。
+コードの各所が依っている規格・表・資料です。`` の中は、その根拠を使っている宣言です。
 
 ### `android/app/src/main/java/app/gdtdrill/MainActivity.java`
 

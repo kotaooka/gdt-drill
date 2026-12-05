@@ -118,7 +118,7 @@ Android の設定 → アプリ →「幾何公差ドリル」→ 通知 が許�
 
 ## 開発者向け
 
-ビルド・テスト・問題の追加方法・リリース手順は [DEVELOPMENT.md](DEVELOPMENT.md) を参照してください。
+ビルド・テスト・問題の追加方法・リリース手順は [docs/development.md](docs/development.md) を参照してください。
 
 ## ライセンス
 
