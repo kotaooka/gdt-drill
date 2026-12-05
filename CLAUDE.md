@@ -21,7 +21,7 @@ python tools/build.py && git diff --exit-code docs/index.html
 node tests/test.js
 python tests/verify.py
 ```
-- push の前に `/verify` を実行する（上の検査に加え、docs/sw.js の更新漏れ、README の記載、計算・規格の表・期待値を変えたときの `standard-checker` による照合もまとめて行う）。
+- push の前に、qc-workbench-new-tool スキルの「push の前の確認」（`references/verify.md`）を行う（上の検査に加え、docs/sw.js の更新漏れ、README の記載、計算・規格の表・期待値を変えたときの規格の照合をまとめて確かめる）。
 - `git diff --exit-code` は埋め込みが最新かの確認。`python tools/build.py` で差分が出たら、その結果をコミットに含める。
 
 ## 検算の原則
