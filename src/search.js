@@ -1,6 +1,4 @@
-// ===== 検索：問題・大問・出題範囲・早見表・公式・関連規格・動く図を、言葉で横断して探す =====
 const SR={q:''};
-// 言い換え（どれかで探すと、同じグループの言葉でも見つかる）
 const SR_SYN=[
  ['最大実体','mmc','mmr','mmb'],['最小実体','lmc','lmr'],['3次元測定機','三次元測定機','cmm'],['理論的に正確な寸法','ted','basic','基本寸法'],
  ['共通公差域','cz'],['二乗和','rss'],['工程能力','cpk','cp'],['ゲージ','gauge','gage','検具','治具'],['データム','datum'],
@@ -8,7 +6,6 @@ const SR_SYN=[
  ['平行度','parallelism'],['直角度','perpendicularity'],['傾斜度','angularity'],['同軸度','同心度','coaxiality','concentricity'],['対称度','symmetry'],
  ['振れ','runout'],['輪郭度','profile'],['記入枠','fcf','feature control frame'],['不確かさ','uncertainty'],['積み上げ','stack'],
 ];
-// 比較用の正規化：Ⓜ・(M) は「最大実体」に、全角・半角と大文字・小文字をそろえ、ひらがなはカタカナにする
 const srNorm=t=>String(t).replace(/Ⓜ|\(M\)/g,'最大実体').replace(/Ⓛ|\(L\)/g,'最小実体').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
 let SR_IDX=null;
 function srIndex(){
@@ -24,17 +21,14 @@ function srIndex(){
   L.forEach(o=>o.n=srNorm(o.text));
   return SR_IDX=L;
 }
-// 検索語を空白で区切り、すべての語（またはその言い換え）を含むものを返す
 function srTerms(q){
   return srNorm(q).split(/[\s　]+/).filter(Boolean).map(w=>{const g=SR_SYN.find(G=>G.some(x=>srNorm(x)===w||(w.length>=2&&srNorm(x).startsWith(w)&&/^[a-z]+$/.test(w))));return g?[...new Set([w,...g.map(srNorm)])]:[w];});
 }
 function srFind(q){const T=srTerms(q);if(!T.length)return [];return srIndex().filter(o=>T.every(alts=>alts.some(a=>o.n.includes(a))));}
-// 見つかった語を強調する（表示用。言い換えも含む）
 function srMark(text,q,max){
   let t=String(text);if(max&&t.length>max)t=t.slice(0,max)+'…';
   const raw=[...new Set(srTerms(q).flat().concat(String(q).split(/[\s　]+/)).filter(w=>w&&w.length))].sort((a,b)=>b.length-a.length);
   if(!raw.length)return esc(t);
-  // エスケープ前の文字列を一致部分で分け、部分ごとにエスケープしてからつなぐ（&lt; などを壊さないように）
   const re=new RegExp('('+raw.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
   return t.split(re).map((x,i)=>i%2?`<mark>${esc(x)}</mark>`:esc(x)).join('');
 }

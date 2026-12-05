@@ -5,10 +5,6 @@ import android.app.Application;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
-/**
- * 予期しないエラーでアプリが落ちたとき、その内容（スタックトレース）を保存する。
- * 次の起動時に Boot 画面で表示し、セーフモードで開けるようにする。
- */
 public class App extends Application implements Thread.UncaughtExceptionHandler {
     private Thread.UncaughtExceptionHandler prev;
 

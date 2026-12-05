@@ -597,8 +597,7 @@ details.dset{margin-top:14px}details.dset>summary,details.sylwrap>summary{cursor
 </div></div>
 
 <script>
-document.documentElement.lang='ja';   // 画面読み上げと日本語の字形のため
-// 起動時などに JavaScript のエラーが起きたら、白い画面のままにせず内容を画面に出す（不具合の報告用）
+document.documentElement.lang='ja';
 (function(){
   function show(msg){try{var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';
     b.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:99;background:#fff;color:#ad2a22;border:2px solid #ad2a22;border-radius:12px;padding:12px 14px;font:14px/1.6 sans-serif;white-space:pre-wrap;word-break:break-all;box-shadow:0 4px 16px rgba(0,0,0,.25)';
@@ -612,7 +611,6 @@ document.documentElement.lang='ja';   // 画面読み上げと日本語の字形
 const T=/*TABLES*/;
 /*BANK*/
 /*GEN*/
-// ===== 共通 =====
 const getLS=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};
 const setLS=(k,v)=>{try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}};
 const md=d=>{const [y,m,dd]=d.split('-');return `${+m}/${+dd}`;};
@@ -623,14 +621,11 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const BUB='①②③④⑤';
 const KANA='アイウエオカキクケコサシスセソタチツテト';
 const OXL=['○','×'];
-// 総合問題の選択肢の表示（テキスト用・HTML 用）。'@pos' は記号、'(M)' は Ⓜ にする
 const MODC={M:'Ⓜ',L:'Ⓛ',P:'Ⓟ',E:'Ⓔ',F:'Ⓕ'};
 const optText=o=>{o=String(o);if(o[0]==='@')return '記号：'+(SYMN[o.slice(1)]||o.slice(1));return o.replace(/\(([MLPEF])\)/g,(m,k)=>MODC[k]);};
 const optHTML=o=>{o=String(o);if(o[0]==='@')return `<span class="gsym">${symSVG(o.slice(1))}</span>${esc(SYMN[o.slice(1)]||'')}`;return esc(optText(o));};
 const optCell=o=>{o=String(o);if(o[0]==='@')return `<span class="gsym big">${symSVG(o.slice(1))}</span>`;return esc(optText(o));};
-// 全問題の索引（知識問題はハッシュID、計算問題はジェネレータID、総合問題は「セットID-空欄番号」）
 const ITEMS=[];
-// 問題文を直した問題は、元の問題文から作ったID（5番目の要素）を使い、進捗を引き継ぐ
 KB.forEach(([cat,q,ch,ex,id,fig])=>ITEMS.push({id:id||hash(q),cat,kind:'k',q,ch,ex,fig}));
 Object.entries(G).forEach(([id,g])=>ITEMS.push({id,cat:g.cat,kind:'g'}));
 const SETS={};
@@ -641,7 +636,6 @@ DAI.forEach(s=>{
   SETS[s.id]={...s,ids,field:CATS[s.cat].field};
 });
 const BYID=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
-// 出題範囲（レベル表）の各項目に、該当する問題IDを割り当てる
 function itemText(i){
   if(i.kind==='k')return i.q+' '+i.ch.join(' ')+' '+i.ex;
   if(i.kind==='x'){const s=SETS[i.set];return i.ox?i.t+' '+i.ex:s.stem+' '+optText(s.opts[i.a])+' '+i.ex;}
@@ -649,7 +643,6 @@ function itemText(i){
 }
 const SYLX=SYL.flatMap((g,gi)=>g.items.map(([name,lv,re,gens,tag],ii)=>({key:gi+'-'+ii,f:g.f,h:g.h,gtag:g.tag,lv3:!!(g.lv3||g.lv),name,lv,tag,
   ids:ITEMS.filter(x=>CATS[x.cat].field===g.f&&(x.kind==='g'?(gens||[]).includes(x.id):re.test(itemText(x)))).map(x=>x.id)})));
-// 総合問題の問題文：対象の空欄を強調し、他の空欄は番号だけ表示する
 function daiText(it,html){
   const s=SETS[it.set];
   if(it.ox){const t=`${s.stem}\n（${it.k+1}）${it.t}`;return html?esc(t):t;}
@@ -657,7 +650,6 @@ function daiText(it,html){
   const src=html?esc(s.stem):s.stem;
   return src.replace(/\{(\d+)\}/g,(m,n)=>+n===it.k+1?(html?`<mark class="blank">（${n}）</mark>`:`【（${n}）】`):`（${n}）`);
 }
-// 出題インスタンスを作る（選択肢はシャッフルし、正解インデックスを保持。総合問題は選択肢群の順序を保つ）
 function instance(it){
   if(it.kind==='x'){
     const s=SETS[it.set];
@@ -669,7 +661,6 @@ function instance(it){
   const order=shuffle(ch.map((c,i)=>i));
   return{id:it.id,cat:it.cat,kind:it.kind,q,ex,fig:fig||null,exfig:exfig||null,choices:order.map(i=>ch[i]),ans:order.indexOf(0),pick:null};
 }
-// 総合問題（記入枠の組み立て）の正解から、公差記入枠の図の指定を作る
 function fcfSpec(S){
   const o=j=>S.opts[S.ans[j]],R=S.rows||[S.ans.map((_,j)=>j)],dat=js=>js.map(o).filter(d=>d!=='—');
   if(S.composite)return{composite:true,rows:R.map((r,i)=>i?{tol:o(r[0]),dats:dat(r.slice(1))}:{sym:o(r[0]).slice(1),tol:o(r[1]),dats:dat(r.slice(2))}),cap:'正しい公差記入枠'};
@@ -677,7 +668,6 @@ function fcfSpec(S){
   return{sym:o(0).slice(1),tol:o(1),dats:dat(S.ans.slice(2).map((_,k)=>k+2)),cap:'正しい公差記入枠'};
 }
 const labOf=it=>it.kind==='x'?(it.ox?OXL:KANA):BUB;
-// 総合問題：セット単位で選び、空欄の順序を保って出題する（target 問に達するまでセットを足す）
 function buildSets(pool,target,weakFirst){
   const ids=new Set(pool.map(i=>i.id));
   let sets=shuffle([...new Set(pool.map(i=>i.set))]);
@@ -687,7 +677,6 @@ function buildSets(pool,target,weakFirst){
   return out.map(id=>instance(BYID[id]));
 }
 
-// ===== 進捗の保存（アカウント保存 → 使えなければこの端末に保存） =====
 const EMPTY=()=>({stats:{},sessions:[],mocks:[],reports:[],marks:{},daily:{},goal:10,path:{},chap:{},flash:{},badges:{}});
 let P=EMPTY();
 const store={mode:'local',db:null,ref:null,busy:false,dirty:false};
@@ -707,7 +696,6 @@ async function initStore(){
     store.mode='cloud';store.db=db;store.ref=ref;saveLocal();syncNative();render();
   }catch(e){store.mode='local';}
 }
-// 書込みは1件ずつ。連続回答はまとめて1回の書込みにする
 async function persist(){
   checkBadges();saveLocal();syncNative();
   if(store.mode!=='cloud')return;
@@ -722,31 +710,25 @@ function record(id,ok){
   const s=P.stats[id]||{c:0,w:0,s:0,t:0};
   if(ok){s.c++;s.s++;}else{s.w++;s.s=0;}
   s.t=Date.now();
-  // 間隔反復：正解なら間隔を約2.5倍に延ばし（初回は1日）、不正解なら今日の復習に戻す
   const iv=ivOf(s,true);
   if(ok){s.iv=Math.min(120,iv?Math.round(iv*2.5):1);s.due=dayStart(s.t)+s.iv*864e5;}
   else{s.iv=0;s.due=s.t;}
   P.stats[id]=s;
 }
-// ===== 間隔反復 =====
 const dayStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime();};
-// 以前の版の記録（間隔の情報なし）は、連続正解数から間隔を推定する
 const IV0=[0,1,3,7,16,35];
 function ivOf(s,before){if(s.iv!=null)return s.iv;return before?IV0[Math.min(s.s-(s.s>0?1:0),5)]:IV0[Math.min(s.s,5)];}
 function dueOf(s){if(s.due!=null)return s.due;const iv=ivOf(s,false);return iv?dayStart(s.t)+iv*864e5:s.t;}
-// 今日（今日の終わりまで）に復習する問題。期限を過ぎた順
 function dueIds(){
   const end=dayStart(Date.now())+864e5;
   return Object.entries(P.stats).filter(([id,s])=>BYID[id]&&dueOf(s)<end).sort((a,b)=>dueOf(a[1])-dueOf(b[1])).map(([id])=>id);
 }
-// 定着度：間隔 21 日以上を「定着」、1〜20 日を「学習中」とする
 function srsSummary(){
   const end=dayStart(Date.now())+864e5,r={due:0,tom:0,learn:0,firm:0};
   for(const [id,s] of Object.entries(P.stats)){if(!BYID[id])continue;const d=dueOf(s),iv=s.iv!=null?s.iv:ivOf(s,false);
     if(d<end)r.due++;else if(d<end+864e5)r.tom++;if(iv>=21)r.firm++;else r.learn++;}
   return r;
 }
-// 苦手：一度でも間違え、まだ2連続正解していない問題
 const weakIds=()=>Object.entries(P.stats).filter(([id,s])=>BYID[id]&&s.w>0&&s.s<2).sort((a,b)=>(b[1].w-b[1].c)-(a[1].w-a[1].c)).map(([id])=>id);
 function catAcc(){
   const r={};for(const k in CATS)r[k]={c:0,n:0};
@@ -756,11 +738,8 @@ function catAcc(){
 function fieldAcc(){const a=catAcc(),f=Object.fromEntries(FK.map(k=>[k,{c:0,n:0}]));for(const k in a){f[CATS[k].field].c+=a[k].c;f[CATS[k].field].n+=a[k].n;}return f;}
 const pct=(c,n)=>n?Math.round(c/n*100):null;
 
-// ===== 連続記録 =====
-// 端末の日付（日本では JST）で集計する。1日の目標問題数を解いた日を「達成日」とする。
 const dayKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
-// 日別の記録を古い順にたどって、連続日数・最長記録・記録の保護（7日連続ごとに1回、最大2回。達成できなかった日を1日だけ埋める）を求める
 function streakInfo(){
   const D=P.daily||{},goal=P.goal||10,today=new Date(),tk=dayKey(today);
   const keys=Object.keys(D).filter(k=>D[k]>0).sort();
@@ -777,7 +756,6 @@ function streakInfo(){
   if(res.done)cur++;
   res.cur=cur;res.best=Math.max(res.best,cur);res.freeze=freeze;return res;
 }
-// 直近7日の達成状況（✓達成・◆保護で継続・空欄）
 function weekHTML(st){
   const D=P.daily||{},t=new Date(),W='日月火水木金土';
   return `<div class="week">${[...Array(7)].map((_,i)=>{const d=addDays(t,i-6),k=dayKey(d),n=D[k]||0,ok=n>=st.goal,fz=st.used.has(k),isT=i===6;
@@ -792,7 +770,6 @@ function streakSheet(){
   <p class="note">1日の目標（${st.goal}問）を解いた日が1日に数えられます。7日続けるごとに「記録の保護」が1つ（最大2つ）たまり、できなかった日を1日だけ埋めます。目標の問題数は設定で変えられます。</p>`);
 }
 
-// ===== 学習ロード =====
 const STAGES={};
 PATH.forEach((ch,ci)=>ch.stages.forEach((sg,si)=>{
   const ids=new Set();
@@ -805,29 +782,23 @@ PATH.forEach((ch,ci)=>ch.stages.forEach((sg,si)=>{
 const stars=id=>((P.path||{})[id]||{}).s||0;
 const stageDone=id=>stars(id)>=PATH_RULE.starsToClear;
 const chapDone=ch=>ch.final?(P.mocks||[]).some(m=>m.pass)&&!!(P.chap||{})[ch.id]:!!(P.chap||{})[ch.id];
-// 章が開いているか：最初の章、または前の章を修了している
 const chapOpen=ci=>ci===0||chapDone(PATH[ci-1]);
 const stageOpen=st=>chapOpen(st.ci)&&(st.si===0||stageDone(st.ch.stages[st.si-1].id));
-// final 付きの章は「全ステージ修了」で章末扱い（今の学習ロードでは使っていない）
 function finalReady(ch){return ch.stages.every(s=>stageDone(s.id));}
 function curChapter(){const i=PATH.findIndex(ch=>!chapDone(ch));return i<0?PATH.length-1:i;}
 function nextStage(){const ch=PATH[curChapter()];return ch.stages.map(s=>STAGES[s.id]).find(s=>!stageDone(s.id)&&stageOpen(s))||null;}
 const role=()=>{let r='見習い';PATH.forEach(ch=>{if(chapDone(ch))r=ch.role;});return r;};
-// レッスンの出題：まだ解いていない問題→苦手→その他の順に優先する
 function lessonList(st,n){
   const pool=st.ids.map(id=>BYID[id]).filter(Boolean);
   if(pool.length&&pool.every(i=>i.kind==='x'))return buildSets(pool,n,true);
-  // 優先順：今日の復習 → 未出題 → 苦手 → その他
   const dd=new Set(dueIds()),w=new Set(weakIds()),rank=it=>dd.has(it.id)?0:!P.stats[it.id]?1:w.has(it.id)?2:3;
   const ids=shuffle(pool.map(i=>i.id)).sort((a,b)=>rank(BYID[a])-rank(BYID[b])).slice(0,n);
   return shuffle(ids).map(id=>instance(BYID[id]));
 }
-// 出題リストの一部を今日の復習の問題に入れ替える（大問以外、最大 k 問）
 function mixReview(list,k){
   const have=new Set(list.map(x=>x.id)),due=dueIds().map(id=>BYID[id]).filter(it=>it.kind!=='x'&&!have.has(it.id)).slice(0,k);
   due.forEach((it,i)=>{list[i]=instance(it);});return shuffle(list);
 }
-// 今日の復習：期限が来た問題を最大20問。大問の空欄は大問ごとまとめて出す
 function startReview(){
   const all=dueIds().map(id=>BYID[id]),d=all.filter(it=>it.kind!=='x'),xs=all.filter(it=>it.kind==='x');
   const list=buildList(d,Math.min(20,d.length),false).concat(xs.length&&d.length<20?buildSets(xs,20-d.length,false):[]);
@@ -838,11 +809,9 @@ function startChapTest(ci){
   const ch=PATH[ci];
   const all=[...new Set(ch.stages.flatMap(s=>STAGES[s.id].ids))].map(id=>BYID[id]).filter(Boolean);
   const k=all.filter(it=>it.kind!=='x'),xs=all.filter(it=>it.kind==='x');
-  // 大問は全体の約3分の1まで（大問単位なので少し増えることがある）。残りを知識・計算で埋める
   const xl=xs.length?buildSets(xs,Math.round(PATH_RULE.testN/3),false):[];
   quiz=null;startQuiz(buildList(k,Math.max(0,PATH_RULE.testN-xl.length),false).concat(xl),'章末テスト：'+ch.title);quiz.ctest=ci;
 }
-// レッスン・章末テストの終了時に呼ぶ。結果のメッセージを返す
 function finishPath(){
   const n=quiz.list.length,r=quiz.correct/n;P.path=P.path||{};P.chap=P.chap||{};
   if(quiz.stage){
@@ -855,14 +824,12 @@ function finishPath(){
   if(quiz.ctest!=null){
     const ci=quiz.ctest,ch=PATH[ci];
     if(r>=PATH_RULE.testPass){
-      // 飛び級：合格した章より前の章もまとめて修了にする
       for(let i=0;i<=ci;i++){if(PATH[i].final)continue;P.chap[PATH[i].id]=true;PATH[i].stages.forEach(s=>{const o=P.path[s.id]||{s:0,b:0};if(o.s<PATH_RULE.starsToClear)o.s=PATH_RULE.starsToClear;P.path[s.id]=o;});}
       quiz.pathMsg=`${ch.title}修了。称号「${ch.role}」を獲得しました。`;quiz.story=ch.clear;
     }else quiz.pathMsg=`合格は${PATH_RULE.testPass*100}%以上です。ステージで復習してから再挑戦しましょう。`;
   }
 }
 
-// ===== アイコン =====
 const ICON={
  star:'<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
  home:'<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>',
@@ -887,12 +854,11 @@ const ICON={
  resume:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5 3.5-5 3.5z"/></svg>',
 };
 
-// ===== 画面 =====
 let view='home';
-let practiceSub='drill',resSub='tables';   // 下部ナビの「演習」「資料」で前回開いていた画面
+let practiceSub='drill',resSub='tables';
 const drill={cats:new Set(Object.keys(CATS)),count:10,kind:'all'};
-let quiz=null;   // 演習セッション
-let mock=null;   // 実力診断のセッション
+let quiz=null;
+let mock=null;
 let tableTab='sym';
 let lastSyl=null;
 let lastCardKey='';
@@ -903,7 +869,6 @@ function renderNav(){
   const k=navKey(view);
   $('#tabs .in').innerHTML=NAV.map(([id,l])=>`<button role="tab" data-nav="${id}" aria-selected="${k===id}"><span class="pill">${ICON[id==='resg'?'res':id]}</span>${l}</button>`).join('');
 }
-// 画面を切り替える。push=true のときは端末の「戻る」で前の画面に戻れるよう履歴に積む
 function setView(v,push=true){
   if(v==='practice')v=practiceSub;if(v==='resg')v=resSub;
   if(FL&&!FL.done){if(view==='flash'&&v!=='flash')FL.away=Date.now();else if(v==='flash'&&FL.away){FL.t0+=Date.now()-FL.away;FL.away=null;}}
@@ -919,7 +884,6 @@ window.addEventListener('popstate',e=>{
   setView((e.state&&e.state.v)||'home',false);
 });
 try{history.replaceState({v:'home'},'');}catch(e){}
-// ===== ボトムシート =====
 const SHEETS=['#setSheet','#sheet','#gsheet','#calc'];
 const sheetOpen=()=>SHEETS.some(id=>!$(id).hidden);
 function showSheet(id){SHEETS.forEach(x=>$(x).hidden=true);$('#scrim').hidden=false;$(id).hidden=false;}
@@ -930,7 +894,6 @@ function openG(html){$('#gsBody').innerHTML=html;showSheet('#gsheet');}
 function render(){
   const m=$('#main');
   syncStreakChip();renderNav();
-  // 問題を解いている間は下部ナビを隠して集中モードにする
   const focus=(view==='drill'&&quiz&&quiz.i<quiz.list.length)||(view==='mock'&&mock&&!mock.done)||(view==='flash'&&FL&&!FL.done);
   document.body.classList.toggle('focus',!!focus);
   if(view==='home')m.innerHTML=homeHTML();
@@ -946,7 +909,6 @@ function render(){
   else if(view==='data')m.innerHTML=dataHTML();
   else if(view==='flash'){m.innerHTML=flashHTML();if(FL&&!FL.done)flashTick();}
   if(quiz||mock)saveSession();
-  // 次の問題に進んだときだけ、カードを右から滑り込ませる
   const key=view==='drill'&&quiz?'q'+quiz.i+'/'+quiz.list.length:view==='mock'&&mock&&!mock.done?'m'+mock.i:'';
   if(key&&key!==lastCardKey){const c=m.querySelector('.qcard');if(c&&lastCardKey)c.classList.add('enter');}
   lastCardKey=key;
@@ -957,8 +919,6 @@ function subtabs(g){
   const L=g==='practice'?[['drill','分野別演習'],['mock','実力診断']]:[['tables','早見表'],['read','枠を読む'],['lab','動く図'],['res','資料']];
   return `<div class="subtabs" role="tablist">${L.map(([v,l])=>`<button data-v2="${v}" aria-pressed="${view===v}">${l}</button>`).join('')}</div>`;
 }
-// 今日の目標の円グラフ（SVG）
-// 結果画面の正答率の円
 function ringPct(p){const r=52,c=2*Math.PI*r;return `<svg viewBox="0 0 128 128" role="img" aria-label="正答率${p}%"><circle class="bg" cx="64" cy="64" r="${r}"/><circle class="fg" cx="64" cy="64" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p/100)}" transform="rotate(-90 64 64)"/><text x="64" y="72" text-anchor="middle">${p}<tspan font-size="16">%</tspan></text></svg>`;}
 function ringSVG(v,goal){
   const r=40,c=2*Math.PI*r,p=Math.min(1,v/goal);
@@ -989,7 +949,6 @@ function homeHTML(){
 
   ${resumeBannerHTML()}
   ${(()=>{const due=dueIds().length;
-    // いちばん大きなボタン：今日の復習があれば復習、なければロードの続き
     const main=due?{a:'data-act="review"',t:`今日の復習${due}問`,s:'忘れかけた問題から解きます',ic:ICON.redo}:{a:cont.a,t:ns?`続きから：${cont.t}`:cont.t,s:cont.s,ic:ICON.flag};
     return `<button class="primary" ${main.a}><span class="ic">${main.ic}</span><span style="min-width:0"><b>${esc(main.t)}</b><span>${esc(main.s)}</span></span><span class="go">${ICON.chev}</span></button>`;})()}
 
@@ -1000,14 +959,13 @@ function homeHTML(){
       return n?`<button class="lrow" data-act="marks"><span class="ic">${ICON.star}</span><span><b>あとで見る</b><span>登録した${n}問（大問は1問と数える）</span></span>${ICON.chev}</button>`:'';})()}
     <button class="lrow" data-act="godrill"><span class="ic">${ICON.sheet}</span><span><b>種類を選んで解く</b><span>知識・計算・図面を読む・記入枠を組む・検図・合否判定</span></span>${ICON.chev}</button>
     <button class="lrow" data-act="flash"><span class="ic">${ICON.bolt}</span><span><b>記号フラッシュ</b><span>14の記号をタイムアタック${(P.flash||{}).best?`・自己ベスト${P.flash.best.toFixed(1)}秒`:''}</span></span>${ICON.chev}</button>
-    ${(()=>{// 実力診断は、まだ受けていないか、前回から30日以上たったときだけ案内する
+    ${(()=>{
       const d=P.mocks.filter(h=>h.f).slice(-1)[0],days=d?Math.floor((Date.now()-d.t)/864e5):null;
       return d&&days<30?'':`<button class="lrow" data-act="gomock"><span class="ic">${ICON.timer}</span><span><b>${d?'そろそろ実力診断を':'実力診断を受ける'}</b><span>${d?`前回から${days}日。いまの弱い項目を確かめる`:'全分野から約40問・弱い項目が分かる'}</span></span>${ICON.chev}</button>`;})()}
   </div>
   <p class="status" style="margin-inline:4px">${store.mode==='cloud'?'進捗はアカウントに保存されます（別の端末でも続きから）。':'進捗はこの端末に保存されます。'}</p>`;
 }
 
-// ===== 学習ロード：章ごとにマークシートの楕円を縫うように並べる =====
 const ZIG=[0,56,84,56,0,-56,-84,-56];
 function roadHTML(){
   const all=Object.keys(STAGES).length,done=Object.keys(STAGES).filter(stageDone).length;
@@ -1022,7 +980,6 @@ function roadHTML(){
       <div class="trail">${nodes}<button class="node test ${cd?'done':''}" data-tnode="${ci}"><span class="oval">${cd?ICON.check:ch.final?'最終試験':'章末テスト'}</span><span class="nm">${ch.final?'最終試験に合格':open?`${PATH_RULE.testN}問・8割で修了`:'飛び級テストを受けられます'}</span></button></div>`;}).join('')}
   <p class="note" style="text-align:center">登場する会社・人物は架空です。</p>`;
 }
-// ステージの詳細シート
 function stageSheet(id){
   const S=STAGES[id],o=stageOpen(S),n=stars(id),b=((P.path||{})[id]||{}).b;
   openG(`<div class="sheethead"><strong>${esc(S.name)}</strong><button class="iconbtn" data-close aria-label="閉じる">${ICON.close}</button></div>
@@ -1072,13 +1029,11 @@ function drillSetupHTML(){
     <div><button class="btn" data-act="startdrill" ${n?'':'disabled'}>演習を始める</button></div>
   </div></details>`;
 }
-// 大問の種類：f＝公差記入枠を組む、c＝検図（chk:true）、x＝図面を読む（それ以外の大問）
 const xkOf=S=>S.type==='fcf'?'f':S.chk?'c':'x';
 const KLAB={x:'図面を読む',f:'記入枠を組む',c:'検図'};
 const kindOf=i=>i.kind==='x'?xkOf(SETS[i.set]):i.kind;
 const isF=i=>kindOf(i)==='f';
 function poolFor(){return ITEMS.filter(i=>drill.cats.has(i.cat)&&(drill.kind==='all'||kindOf(i)===drill.kind));}
-// 出題リスト作成：苦手を少し優先しつつ、種類が足りなければ計算問題を数値を変えて重ねる
 function buildList(pool,n,weakFirst){
   if(pool.length&&pool.every(i=>i.kind==='x'))return buildSets(pool,n,weakFirst);
   let ids=shuffle(pool.map(i=>i.id));
@@ -1088,18 +1043,13 @@ function buildList(pool,n,weakFirst){
   return shuffle(out).map(id=>instance(BYID[id]));
 }
 function startQuiz(list,label){const from=view==='drill'&&quiz?(quiz.from||'home'):view;quiz={list,i:0,label,correct:0,t0:Date.now(),from};
-  // 演習を始めたら履歴を1段積む（端末の戻るボタンでアプリが閉じず、やめる確認が出るように）
   if(view!=='drill')setView('drill');else{try{history.pushState({v:'drill'},'');}catch(e){}render();window.scrollTo(0,0);}}
-// 解いている途中の実力診断を端末に保存する（アプリが閉じられても続きから再開できる）
-// 削除するのは「解き終えた・自分で中断した」ときだけ。何も解いていない状態（起動直後など）では保存も削除もしない
 function saveSession(){
   try{
     if(mock&&!mock.done){localStorage.setItem('gdt-session',JSON.stringify({k:'mock',m:mock,t:Date.now()}));return;}
-    // 通常の演習は保存しない（短いので、やめたらリセット）
   }catch(e){}
 }
 function loadSession(){try{const d=JSON.parse(localStorage.getItem('gdt-session')||'null');return d&&d.k==='mock'?d:null;}catch(e){return null;}}
-// 演習を途中でやめるとき：進み具合がリセットされることを確認してからやめる
 const quizActive=()=>view==='drill'&&quiz&&quiz.i<quiz.list.length;
 function askQuit(){
   const done=quiz.list.filter(x=>x.checked).length;
@@ -1116,11 +1066,9 @@ function resumeSession(){
   else{mock=d.m;setView('mock');}
 }
 function dropSession(){try{localStorage.removeItem('gdt-session');}catch(e){}render();}
-// 画面を離れるとき・裏に回るときにも保存する
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSession();});
 window.addEventListener('pagehide',saveSession);
 
-// 解説を「要点（最初の1文）」と「詳しく（残りの説明と図）」に分ける。間違えたときは最初から開いておく
 function exBody(ex,fig,open){
   const m=String(ex).match(/^(.+?。)(.*)$/s),key=m?m[1]:ex,rest=m?m[2].trim():'';
   if(!rest&&!fig)return `<p class="key">${esc(key)}</p>`;
@@ -1138,7 +1086,6 @@ function qCard(it,idx,total,reveal){
     ${reveal?(()=>{const ok=it.pick===it.ans;return `<div class="fb ${ok?'ok':'ng'}"><div class="res">${ok?'解説':'正答は'+L[it.ans]+(x&&!it.ox?' '+esc(it.choices[it.ans]):'')}</div>${exBody(it.ex,it.exfig?figQ(it.exfig):figFor(it.q+' '+it.ex),!ok)}${refLine(it.cat)}${view==='drill'?reportBox(it):''}</div>`;})():''}
   </div>`;
 }
-// 総合問題の大問：同じ大問の空欄が続く範囲 [s, e) を返す（大問以外は1問だけ）
 function grpRange(list,i){
   const it=list[i];if(!it||it.kind!=='x')return[i,i+1];
   let s=i,e=i+1;
@@ -1146,16 +1093,12 @@ function grpRange(list,i){
   while(e<list.length&&list[e].kind==='x'&&list[e].set===it.set)e++;
   return[s,e];
 }
-// 選択中の空欄が、上の見出しと下の選択肢の欄のあいだに見えるようにスクロールする
 function showBlank(){const el=document.querySelector('.blank2.act,.fcell.act');if(!el)return;
   const r=el.getBoundingClientRect(),dock=document.querySelector('.odock'),top=72,bottom=dock?dock.getBoundingClientRect().top:innerHeight-90;
   if(r.top<top||r.bottom>bottom-8)window.scrollBy({top:r.top-(top+Math.max(0,(bottom-top)/3)),behavior:'smooth'});}
-// 未入力の空欄のうち最初のもの（なければ先頭）
 const firstOpen=(list,s,e)=>{for(let j=s;j<e;j++)if(list[j].pick==null)return j;return s;};
-// 大問カード：本文の空欄をタップして選び、下の選択肢で埋める。○×は文ごとに選ぶ
 function groupCard(list,s,e,act,reveal,inDrill){
   const items=list.slice(s,e),S=SETS[items[0].set],c=CATS[items[0].cat],ox=items[0].ox;
-  // 図は本文の上に置く（選択肢を選びながら図を見られるように）。記入枠を組む問題だけは、本文→図→枠の順
   const figTop=!!S.fig&&S.type!=='fcf';
   const head=`<div class="qhead"><span class="tag">${c.field}｜${c.name}</span><span class="tag dai">${KLAB[xkOf(S)]}｜${esc(S.title)}</span></div>`;
   const nOk=items.filter(it=>it.pick===it.ans).length,filled=items.filter(it=>it.pick!=null).length;
@@ -1173,14 +1116,12 @@ function groupCard(list,s,e,act,reveal,inDrill){
       const cls=['blank2',it.pick!=null?'filled':'',li===act&&!reveal?'act':'',reveal?(ok?'ok':'ng'):''].join(' ');
       return `<button class="${cls}" data-blank="${li}" ${reveal?'disabled':''} aria-label="空欄${n}"><b>（${n}）</b>${it.pick!=null?`<span>${KANA[it.pick]} ${optHTML(S.opts[it.pick])}</span>`:''}${reveal&&!ok?`<span class="fix">→ ${KANA[it.ans]} ${optHTML(S.opts[it.ans])}</span>`:''}</button>`;});
     const cur=list[act];
-    // 公差記入枠の区画。S.rows で複数段（S.composite なら記号の区画を全段にまたがせる）
     const cellB=j=>{const it=items[j],li=s+j,ok=it.pick===it.ans;
       const cls=['fcell',it.pick!=null?'filled':'',li===act&&!reveal?'act':'',reveal?(ok?'ok':'ng'):''].join(' ');
       return `<button class="${cls}" data-blank="${li}" ${reveal?'disabled':''} aria-label="区画${j+1}"><small>（${j+1}）</small><span class="cv">${it.pick!=null?optCell(S.opts[it.pick]):'？'}</span>${reveal&&!ok?`<span class="fix">${optCell(S.opts[it.ans])}</span>`:''}</button>`;};
     const R=S.rows||[items.map((_,j)=>j)];
     const frame=!fcf?'':S.composite?`<div class="fcfwrap"><div class="fcfb comp" role="group" aria-label="公差記入枠（複合）">${cellB(R[0][0])}<div class="fcrows">${R.map((r,i)=>`<div class="fcrow">${(i?r:r.slice(1)).map(cellB).join('')}</div>`).join('')}</div></div></div>`
       :`<div class="fcfwrap"><div class="fcfstack" role="group" aria-label="公差記入枠">${R.map(r=>`<div class="fcfb">${r.map(cellB).join('')}</div>`).join('')}</div></div>`;
-    // 解答中は、選択肢を画面の下に固定した欄（odock）に入れ、本文をスクロールしながら選べるようにする
     const optsHTML=`<div class="opts many${S.type!=='fcf'&&S.opts.every(o=>optText(o).length<=8)?' short':''}">${S.opts.map((o,j)=>{const used=items.filter(it=>it.pick===j).map(it=>it.k+1);
       return `<button class="opt ${!reveal&&cur.pick===j?'sel':''}" data-gpick="${j}" ${reveal?'disabled':''}><span class="bub">${KANA[j]}</span><span class="tx">${optHTML(o)}${used.length?`<small class="used">${used.map(n=>'（'+n+'）').join('')}</small>`:''}</span></button>`;}).join('')}</div>`;
     body=`<div class="qtext dai">${fcf?esc(S.stem):stem}</div>${fcf&&S.fig?figQ(S.fig):''}${frame}
@@ -1188,7 +1129,6 @@ function groupCard(list,s,e,act,reveal,inDrill){
   }
   const exs=reveal?`<div class="fb ${nOk===items.length?'ok':'ng'}"><div class="res">${items.length}問中${nOk}問 正解</div>${items.map(it=>{const ok=it.pick===it.ans,L=ox?OXL:KANA;
       return `<div class="gex ${ok?'ok':'ng'}"><b>（${it.k+1}）${ok?'✓':'✕'}正答${L[it.ans]}${ox?'':' '+optHTML(S.opts[it.ans])}</b><p>${esc(it.ex)}</p></div>`;}).join('')}${S.type==='fcf'?figQ(['fcf',fcfSpec(S)]):figFor(S.title+' '+(S.stem||'')+' '+items.map(x=>x.ex).join(' '))}${refLine(items[0].cat)}${inDrill?reportBox(items[0]):''}</div>`:'';
-  // 穴埋めは本文（空欄）を先に見せ、図はその下に置く（選択肢の欄が画面の下に固定されるため）。記入枠の組み立ては、本文→図→記入枠の順にする
   return `<div class="qcard">${head}${S.fig&&figTop?figQ(S.fig):''}${body}${S.fig&&!figTop&&S.type!=='fcf'?figQ(S.fig):''}${exs}</div>`;
 }
 function quizHTML(){
@@ -1196,7 +1136,6 @@ function quizHTML(){
     const n=quiz.list.length,c=quiz.correct,wrong=quiz.list.filter(x=>x.pick!==x.ans);
     const sec=Math.round(((quiz.t1||(quiz.t1=Date.now()))-(quiz.t0||quiz.t1))/1000),st=streakInfo(),p=pct(c,n),good=p>=70;
     const ns=nextStage(),due=dueIds().length;
-    // 次にやること：ステージの続き → 今日の復習 → もう一度
     const nxt=quiz.stage&&ns&&ns.id!==quiz.stage?{a:`data-stage="${ns.id}"`,t:`次のステージへ：${ns.name}`}:due?{a:'data-act="review"',t:`今日の復習へ（${due}問）`}:null;
     return `<div class="result ${good?'good':'bad'}">
       <div class="rring">${ringPct(p)}</div>
@@ -1217,7 +1156,6 @@ function quizHTML(){
   const it=quiz.list[quiz.i],rev=!!it.checked,ok=it.pick===it.ans;
   const [gs,ge]=grpRange(quiz.list,quiz.i);
   if(it.kind==='x'){
-    // 大問：まとめて解答し、まとめて採点する
     if(quiz.act==null||quiz.act<gs||quiz.act>=ge)quiz.act=firstOpen(quiz.list,gs,ge);
     const items=quiz.list.slice(gs,ge),allF=items.every(x=>x.pick!=null),nOk=items.filter(x=>x.pick===x.ans).length,full=nOk===items.length;
     return `<div class="qtop"><button class="iconbtn" data-act="quitquiz" aria-label="やめる（進み具合はリセット）">${ICON.close}</button><div class="prog"><i style="width:${(rev?ge:gs)/quiz.list.length*100}%"></i></div><span class="cnt">${gs+1}${ge-gs>1?'–'+ge:''}/${quiz.list.length}</span><button class="iconbtn" data-act="calc" aria-label="電卓">${ICON.calc}</button><button class="iconbtn" data-act="sheet" aria-label="早見表">${ICON.table}</button></div>
@@ -1233,10 +1171,7 @@ function quizHTML(){
        :`<button class="btn block" data-act="check" ${it.pick==null?'disabled':''}>確認する</button>`}</div></div>`;
 }
 
-// ===== 実力診断 =====
-// 全分野から DIAG.n の問数を出題する。時間制限と合否判定はなく、分野・項目ごとの正答率と弱い項目を示して復習につなげる
 const DIAG_N=()=>FK.reduce((a,k)=>a+DIAG.n[k],0);
-// 中断した実力診断の「続きから再開」（ホームと実力診断の開始画面に出す）
 function resumeBannerHTML(){const ses=loadSession();if(!ses)return '';const L=ses.k==='mock'?ses.m.list:ses.q.list,i=ses.k==='mock'?ses.m.list.filter(x=>x.pick!=null).length:ses.q.i,lab=ses.k==='mock'?'実力診断':ses.q.label;
     const left=null;
     return `<div class="panel resume" role="region" aria-label="中断した演習"><button class="cont" data-act="resume"><span class="ic">${ICON.resume}</span><span style="min-width:0"><span class="t">続きから再開：${esc(lab)}</span><br><span class="s">${i}／${L.length}問まで解答${left!=null?`・残り${left}分（時間は進んでいます）`:''}</span></span><span class="go">${ICON.chev}</span></button><button class="linkbtn" data-act="dropsession" style="margin-top:6px">この続きを破棄する</button></div>`;}
@@ -1257,8 +1192,6 @@ function mockStartHTML(){
   </div>
   ${hist.length?`<h2>診断の履歴</h2><div class="panel tblwrap"><table class="nt qref"><thead><tr><th>日付</th><th>総合</th>${FIELDS.map(F=>`<th>${esc(F.k)}</th>`).join('')}</tr></thead><tbody>${hist.map(h=>`<tr><th>${new Date(h.t).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'})}${h.code?`<div class="note" style="margin:0;font-weight:400">${esc(h.code)}</div>`:''}</th><td><b>${h.tot}%</b></td>${FIELDS.map(F=>`<td>${fcell(h,F.k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}`;
 }
-// 総合問題の大問を、空欄の合計が lo〜hi 問になるようにセット単位で選ぶ。
-// 解いた回数の少ない大問を優先するので、続けて受けると別の大問が出やすい
 function pickSets(pool,lo,hi,fixed){
   const tries=sid=>fixed?0:SETS[sid].ids.reduce((a,id)=>{const t=P.stats[id];return a+(t?(t.c||0)+(t.w||0):0);},0);
   const sids=shuffle([...new Set(pool.map(i=>i.set))]).map(sid=>[sid,tries(sid)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
@@ -1266,8 +1199,6 @@ function pickSets(pool,lo,hi,fixed){
   for(const sid of sids){const n=SETS[sid].ids.length;if(out.length>=lo)break;if(out.length+n<=hi)SETS[sid].ids.forEach(id=>out.push(id));}
   return out;
 }
-// 出題コード：同じコード（と同じ版）なら、だれが受けても同じ問題・同じ数値・同じ選択肢の順になる。
-// 解答記録に左右されないよう、コードがあるときは「解いた回数の少ない問題を優先」を使わない
 const CODE_AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>[...Array(6)].map(()=>CODE_AB[Math.floor(Math.random()*CODE_AB.length)]).join('');
 const normCode=c=>String(c||'').normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
@@ -1277,7 +1208,6 @@ function seededRandom(str){
 }
 function withSeed(code,fn){if(!code)return fn();const R=Math.random;Math.random=seededRandom('gdt:'+code);try{return fn();}finally{Math.random=R;}}
 function startMock(code){
-  // 分野ごとに、総合問題（大問）を約3〜5割、残りを知識・計算問題で埋める。解いた回数の少ない問題を優先する
   const fixed=!!code,tries=id=>{if(fixed)return 0;const t=P.stats[id];return t?(t.c||0)+(t.w||0):0;};
   const list=withSeed(code,()=>FK.flatMap(f=>{const want=DIAG.n[f],all=ITEMS.filter(i=>CATS[i.cat].field===f);
     const xs=pickSets(all.filter(i=>i.kind==='x'),Math.round(want*0.3),Math.round(want*0.5),fixed);
@@ -1303,7 +1233,6 @@ function finishMock(){
   const f=Object.fromEntries(FK.map(k=>[k,{c:0,n:0}]));let c=0;
   mock.list.forEach(x=>{const ok=x.pick===x.ans,k=CATS[x.cat].field;f[k].n++;if(ok){f[k].c++;c++;}record(x.id,ok);});
   const tot=pct(c,mock.list.length),fp=Object.fromEntries(FK.filter(k=>f[k].n).map(k=>[k,pct(f[k].c,f[k].n)]));
-  // 出題範囲の項目ごとの結果（1つの問題が複数の項目に当たることがある）
   const byId={};mock.list.forEach(x=>{byId[x.id]=x.pick===x.ans;});
   const items=SYLX.map(sx=>{const hit=sx.ids.filter(id=>id in byId);const ok=hit.filter(id=>byId[id]).length;return{key:sx.key,name:sx.name,f:sx.f,n:hit.length,c:ok};}).filter(o=>o.n);
   const prev=P.mocks.filter(h=>h.f).slice(-1)[0]||null;
@@ -1312,7 +1241,6 @@ function finishMock(){
   P.sessions.push({t:Date.now(),n:mock.list.length,c});P.sessions=P.sessions.slice(-30);
   sfx('end');persist();render();
 }
-// 問題一覧：分野（手法・実践）→ 大問ごとにまとめ、大問の題名・進み具合（結果では正解数）と空欄の番号を並べる
 function mockSections(list){
   const out=[];let i=0,no=0;
   while(i<list.length){let [s,e]=grpRange(list,i);const x=list[s],S=x.kind==='x'?SETS[x.set]:null,field=S?S.field:CATS[x.cat].field;
@@ -1356,15 +1284,12 @@ function mockResultHTML(){
   <div class="wronglist">${rows.map(({x,j})=>`<div class="panel" id="mq${j}"><div class="qhead"><span class="qno">問${j+1}</span><span class="tag">${CATS[x.cat].name}</span><span class="tag ${x.pick===x.ans?'':'calc'}">${x.pick===x.ans?'正解':x.pick==null?'未解答':'不正解'}</span></div><p>${esc(x.q)}</p><p><b>正答：</b>${labOf(x)[x.ans]} ${esc(x.choices[x.ans])}${x.pick!=null&&x.pick!==x.ans?`<br><b>あなたの解答：</b>${labOf(x)[x.pick]} ${esc(x.choices[x.pick])}`:''}</p><p class="note">${esc(x.ex)}</p>${refLine(x.cat)}</div>`).join('')||'<p class="empty">まちがえた問題はありません。</p>'}</div>
   <div class="actions" style="margin-top:16px"><button class="btn" data-act="mockexit">実力診断のトップへ</button></div>`;
 }
-// ===== 誤りの報告 =====
-// 問題や解説の誤りに気づいたらメモを残す。成績タブで一覧・コピーできる（作成者への送信機能はない）
 function reportBox(it){
   const done=(P.reports||[]).some(r=>r.id===it.id&&r.q===it.q);
   if(quiz&&quiz.reportFor===quiz.i)return `<div class="report"><label class="lbl" for="rpNote">どこが誤りだと思うか</label><textarea id="rpNote" rows="3" placeholder="例：解説の計算で0.632は0.6325の丸めでは？"></textarea><div class="actions"><a class="btn sm" data-gh="form" href="${esc(ghIssueURL(it,''))}" target="_blank" rel="noopener">GitHubで報告</a><button class="btn ghost sm" data-act="rpsave">端末に保存</button><button class="btn ghost sm" data-act="rpcancel">やめる</button></div><p class="note" style="margin:6px 0 0">「GitHubで報告」は、問題の内容を書き込んだ報告ページを開きます（GitHubのアカウントが必要）。アカウントがなければ「端末に保存」して、成績タブからコピーして送ってください。</p></div>`;
   const mk=isMarked(it);
   return `<div class="actions" style="margin-top:10px"><button class="btn ghost sm" data-act="mark" aria-pressed="${mk}">${mk?'★ あとで見る（登録済み）':'☆ あとで見る'}</button><button class="btn ghost sm" data-act="rpopen">${done?'報告済み（追加で報告）':'誤りを報告'}</button></div>`;
 }
-// ===== 誤りの報告（GitHub の Issue 作成ページを、内容を書き込んだ状態で開く） =====
 function ghIssueURL(it,note){
   const cut=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n)+'…':t;};
   const ex=Array.isArray(it.ex)?it.ex.join(' '):it.ex;
@@ -1374,7 +1299,6 @@ function ghIssueURL(it,note){
   const title=`[問題の誤り] ${it.id}：${cut(String(it.q).replace(/\s+/g,' '),40)}`;
   return `${REPO.page}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 }
-// ===== あとで見る（ブックマーク）。大問は大問ごとまとめて登録する =====
 const markIds=it=>it.kind==='x'?SETS[it.set].ids.slice():[it.id];
 const isMarked=it=>!!(P.marks&&P.marks[it.id]);
 function toggleMark(it){P.marks=P.marks||{};const on=!isMarked(it);markIds(it).forEach(id=>{if(on)P.marks[id]=Date.now();else delete P.marks[id];});persist();
@@ -1394,12 +1318,10 @@ function reportsHTML(){
 const reportsText=()=>(P.reports||[]).map(r=>`[${r.id}] ${r.q}\n正答：${r.a}\nメモ：${r.note||''}`).join('\n\n');
 async function copyText(txt,el){
   try{await navigator.clipboard.writeText(txt);toast('コピーしました');return;}catch(e){}
-  // クリップボードAPIが使えない環境（WebView 等）では、テキスト欄を選択状態にして手動コピーしてもらう
   if(el){el.value=txt;el.hidden=false;el.focus();el.select();toast('選択した状態です。長押しでコピーしてください');}
 }
 function toast(m){const t=$('#toast');if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.hidden=true;},2200);}
 
-// ===== 成績 =====
 function statsHTML(){
   const acc=catAcc();
   const rows=f=>Object.entries(CATS).filter(([k,c])=>c.field===f).map(([k,c])=>{const a=acc[k],p=pct(a.c,a.n);return `<div class="catrow"><span class="nm">${c.name} <span class="n">${a.n}回</span></span><span class="pc">${p==null?'—':p+'%'}</span><div class="meter"><i class="${p!=null&&p<70?'low':''}" style="width:${p||0}%"></i></div></div>`;}).join('');
@@ -1417,7 +1339,6 @@ function statsHTML(){
   <h2>正答率の推移</h2><div class="panel chart">${trendSVG()}<p class="note">演習1回ごとの正答率をp管理図の形で表示。中心線は全体の平均正答率、破線は ±3σの管理限界（回ごとの問題数で変わる）。</p></div>
   <p class="note" style="margin:16px 4px"><button class="linkbtn" data-v2="data">記録の書き出し・読み込み・リセット、報告した誤り</button>（設定からも開けます）</p>`;
 }
-// 記録の管理：書き出し・読み込み・リセット・報告した誤りの一覧（設定と成績の下から開く）
 function dataHTML(){
   return `<h2 style="margin-top:8px">記録の管理</h2>
   <h2>記録の書き出し・読み込み</h2>
@@ -1450,7 +1371,6 @@ function trendSVG(){
   <text x="${L}" y="${H-6}">古い</text><text x="${W-R}" y="${H-6}" text-anchor="end">最新（${s.length}回）</text></svg>`;
 }
 
-// ===== 数値表 =====
 function tablesHTML(where){
   const tabs=QREF.map(t=>[t.k,t.label]).concat([['calc','計算式']]);
   if(tableTab==='calc')return `<div class="seg" style="flex-wrap:wrap;margin-bottom:10px">${tabs.map(([k,l])=>`<button data-tt="${k}" data-where="${where}" aria-pressed="${tableTab===k}">${l}</button>`).join('')}</div>${formulasHTML()}`;
@@ -1459,14 +1379,11 @@ function tablesHTML(where){
   const body=`<table class="nt qref"><thead><tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map((v,i)=>i?`<td>${cell(v)}</td>`:`<th>${cell(v)}</th>`).join('')}</tr>`).join('')}</tbody></table>${t.note?`<p class="note">${esc(t.note)}</p>`:''}`;
   return `<div class="seg" style="flex-wrap:wrap;margin-bottom:10px">${tabs.map(([k,l])=>`<button data-tt="${k}" data-where="${where}" aria-pressed="${t.k===k}">${l}</button>`).join('')}</div><div class="tblwrap">${body}</div>`;
 }
-// ===== 公式集 =====
 function formulasHTML(){
   return `<p class="note" style="margin-top:0">計算問題で使う式です。各項目の最初に、式に出てくる記号の意味をまとめています。</p>
   ${FORMULAS.map((g,i)=>`<details class="panel fgrp"${i===0?' open':''}><summary>${esc(g.h)}</summary>${g.sym?`<dl class="fsym"><div class="fsh">記号の意味</div>${g.sym.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}${g.items.map(([n,f,d])=>`<div class="frow"><div class="fn">${esc(n)}</div><div class="ff">${f.split('、').map(x=>`<div>${esc(x)}</div>`).join('')}</div>${d?`<div class="fd">${esc(d)}</div>`:''}</div>`).join('')}</details>`).join('')}`;
 }
-// ===== 資料 =====
 const A=(t,u)=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`;
-// 解説の下に出す「関連規格」の1行。タップで資料タブの該当分野へ移動する
 function refLine(cat){
   const r=REFS[cat]||[];
   return `<div class="ref"><span class="lbl">関連資料</span>${r.length?r.map(x=>esc(x[0])).join('、'):'JIS B 0021'}<button class="linkbtn" data-res="${cat}">資料を見る</button>${LABFOR[cat]?`<button class="linkbtn" data-labopen="${LABFOR[cat]}">動く図で確かめる</button>`:''}</div>`;
@@ -1484,7 +1401,6 @@ function resHTML(){
   <p class="note">規格の番号と名称は作成者の知識に基づきます。改正されている場合があるので、JIS検索で最新版を確認してください。</p>
   <p class="note">このアプリの版・更新履歴・非公式であることの説明は、右上の「設定」にあります。</p>`;
 }
-// レベル表の大項目ごとに折りたたみ、項目ごとに問題数・正答率・演習ボタンを出す
 function sylHTML(){
   const groups=[];SYLX.forEach(s=>{const k=s.f+'｜'+s.h;let g=groups.find(x=>x.k===k);if(!g)groups.push(g={k,f:s.f,h:s.h,tag:s.gtag,lv3:s.lv3,rows:[]});g.rows.push(s);});
   return groups.map(g=>{
@@ -1493,7 +1409,6 @@ function sylHTML(){
     const tot=new Set(g.rows.flatMap(s=>s.ids)).size;
     return `<details${g.lv3?' class="lv3"':''}><summary><span class="lbl">${g.f}</span> ${esc(g.h)}${g.tag?`<span class="lv">【${esc(g.tag)}】</span>`:''}<span class="cnt">${tot}問</span></summary>${rows}</details>`;}).join('');
 }
-// 演習・模試の状態は保ったまま資料タブへ移り、該当分野の行を強調する（タブで戻れば続きから）
 function openRes(cat){
   setView('res');
   const el=document.getElementById('res-'+cat);
@@ -1501,7 +1416,6 @@ function openRes(cat){
 }
 function openSheet(){$('#sheetBody').innerHTML=tablesHTML('sheet');showSheet('#sheet');}
 $('#sheetClose').addEventListener('click',closeSheets);
-// 汎用シート内のボタン（ステージ開始・章末テスト・閉じる）
 $('#gsheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.close!=null){closeSheets();return;}
   if(d.quitok!=null){quitQuiz();return;}
@@ -1510,8 +1424,6 @@ $('#gsheet').addEventListener('click',e=>{const b=e.target.closest('button');if(
   if(d.v2){closeSheets();setView(d.v2);}});
 $('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-tt]');if(b){tableTab=b.dataset.tt;$('#sheetBody').innerHTML=tablesHTML('sheet');}});
 
-// ===== 操作 =====
-// 動く図のスライダー：入力欄は作り直さず、値の表示と図だけを書き換える
 $('#main').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('dset'))drill.open=e.target.open;},true);
 $('#main').addEventListener('input',e=>{const t=e.target;if(!t.dataset)return;
   if(t.dataset.rdin){RD[t.dataset.rdin]=t.value;const o=document.getElementById('rdout');if(o)o.innerHTML=rdOut();return;}
@@ -1542,19 +1454,16 @@ $('#main').addEventListener('click',e=>{
   if(d.cat){drill.cats.has(d.cat)?drill.cats.delete(d.cat):drill.cats.add(d.cat);render();return;}
   if(d.set){drill[d.set]=d.set==='count'?+d.val:d.val;render();return;}
   if(d.pick!=null){
-    // 選ぶだけでは確定しない（Duolingo方式）。確認するで判定する
     if(view==='drill'&&quiz){const it=quiz.list[quiz.i];if(it.checked)return;it.pick=+d.pick;sfx('tap');render();return;}
     if(view==='mock'&&mock&&!mock.done){mock.list[mock.i].pick=+d.pick;sfx('tap');render();return;}
   }
   if(d.jump!=null){const j=+d.jump;mock.i=grpRange(mock.list,j)[0];mock.act=j;mock.confirm=false;render();return;}
-  // 大問：空欄を選ぶ／選択肢で埋める／○×を選ぶ
   {const L=view==='drill'&&quiz?quiz:view==='mock'&&mock&&!mock.done?mock:null;
    if(L&&(d.blank!=null||d.gpick!=null||d.ox!=null)){
     const list=L.list,[gs,ge]=grpRange(list,L.i);if(list[gs].checked)return;
     if(d.blank!=null){L.act=+d.blank;sfx('tap');render();return;}
     if(d.ox!=null){list[+d.ox].pick=+d.val;sfx('tap');render();return;}
     if(d.gpick!=null){const cur=list[L.act];cur.pick=+d.gpick;sfx('tap');
-      // 次の未入力の空欄へ自動で進む
       let nx=null;for(let k=1;k<=ge-gs;k++){const j=gs+((L.act-gs+k)%(ge-gs));if(list[j].pick==null){nx=j;break;}}
       if(nx!=null)L.act=nx;render();
       if(nx!=null)showBlank();return;}
@@ -1605,7 +1514,6 @@ $('#main').addEventListener('click',e=>{
     case 'calc':openCalc();break;
     case 'startmock':if(loadSession()){toast('中断中の実力診断があります。上の「続きから再開」か「この続きを破棄する」を選んでください');break;}startMock();break;
     case 'mockcode':{const raw=(($('#mockCode')||{}).value||'').trim();let c=normCode(raw);
-      // 空欄のときだけ新しいコードを作る。打ち間違い（英数字以外だけ・短すぎ）は始めずに知らせる
       if(!raw)c=newCode();else if(c.length<4){toast('出題コードは英数字4文字以上です。入力を確かめてください');break;}
       if(loadSession()){toast('中断中の実力診断があります。上の「続きから再開」か「この続きを破棄する」を選んでください');break;}
       startMock(c);break;}
@@ -1639,25 +1547,20 @@ $('#main').addEventListener('click',e=>{
     case 'resetdo':P=Object.assign(EMPTY(),{reports:P.reports||[],marks:P.marks||{},goal:P.goal||10});store.resetAsk=false;persist();render();break;
   }
 });
-// ===== 効果音（Web Audioで合成。音声ファイルは使わない） =====
 let AC=null,soundOn=true;
 try{soundOn=localStorage.getItem('gdt-sound')!=='off';}catch(e){}
 let vibeOn=true;try{vibeOn=localStorage.getItem('gdt-vibe')!=='off';}catch(e){}
-// 出力系統：コンプレッサー → スピーカー。残響（短いホール）を少しだけ混ぜて、明るく広がる音にする
 let OUT=null,REV=null;
 function ac(){
-  // 閉じられた・壊れた出力は作り直す（アプリの切り替えなどで止まることがある）
   if(AC&&(AC.state==='closed'||AC.state==='interrupted')){try{AC.close();}catch(e){}AC=null;}
   if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C({latencyHint:'interactive'});
     const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=3;comp.connect(AC.destination);
     OUT=AC.createGain();OUT.gain.value=0.9;OUT.connect(comp);
-    // 残響：減衰するノイズでインパルス応答を合成
     const len=Math.floor(AC.sampleRate*1.1),buf=AC.createBuffer(2,len,AC.sampleRate);
     for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2);}
     const cv=AC.createConvolver();cv.buffer=buf;REV=AC.createGain();REV.gain.value=0.22;REV.connect(cv);cv.connect(comp);}
   if(AC.state==='suspended')AC.resume();return AC;
 }
-// エンベロープ付きの1音。wet は残響に送る量
 function osc(f,at,dur,{type='sine',vol=0.2,a=0.006,slide=0,wet=0.5,lp=0,detune=0}={}){
   const c=ac();if(!c)return;const t=c.currentTime+at;
   const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.detune.value=detune;
@@ -1668,14 +1571,9 @@ function osc(f,at,dur,{type='sine',vol=0.2,a=0.006,slide=0,wet=0.5,lp=0,detune=0
   node.connect(OUT);if(wet){const s=c.createGain();s.gain.value=wet;node.connect(s).connect(REV);}
   o.start(t);o.stop(t+dur+0.05);
 }
-// ベル（鉄琴のような音）：基音＋非整数倍音を重ねる
 function bell(f,at,vol=0.16,dur=0.5){osc(f,at,dur,{vol,wet:.5});osc(f*2,at,dur*0.5,{vol:vol*.32,wet:.5});osc(f*3,at,dur*0.22,{vol:vol*.1,wet:.4});}
-// 明るいシンセの和音（ファンファーレ用）：のこぎり波2本を少しずらして柔らかく
 function pad(f,at,dur,vol=0.07){osc(f,at,dur,{type:'sawtooth',vol,a:.02,lp:2400,detune:-7,wet:.5});osc(f,at,dur,{type:'sawtooth',vol,a:.02,lp:2400,detune:7,wet:.5});}
-// キラキラ：高音の短いベルをランダムに散らす
-// 余韻の飾り：主和音（ド・ミ・ソ）の音だけを順に、小さく鳴らす（不協和にならないよう乱数は使わない）
 function sparkle(at,n=6){const T=[1567.98,2093,1318.51,1567.98,2093,2637.02];for(let i=0;i<n;i++)bell(T[i%T.length],at+i*0.06,0.035,0.3);}
-// バイブレーション（Android の Chrome とアプリ版。iPhone の Safari は未対応）
 const VIBE={tap:8,right:[18,40,26],combo:[18,35,18,35,40],partial:[30,60,30],wrong:[60,50,60],fanfare:[30,60,30,60,30,60,140],goal:[30,50,30,50,30,50,30,50,180],end:[50],clear:[30,60,30,60,140]};
 function buzz(kind){if(!vibeOn||!navigator.vibrate)return;try{navigator.vibrate(VIBE[kind]||0);}catch(e){}}
 function sfx(kind){
@@ -1684,26 +1582,17 @@ function sfx(kind){
   try{
     const C=[523.25,587.33,659.25,698.46,783.99,880,987.77,1046.5,1174.66,1318.51,1396.91,1567.98,1760,1975.53,2093];
     if(kind==='tap'){osc(1200,0,0.05,{vol:.08,slide:1700,wet:0});osc(2400,0,0.02,{type:'triangle',vol:.03,wet:0});}
-    // 正解：明るい2音のチャイム（ド→ミの完全な響き）
     else if(kind==='right'){bell(1046.5,0,.17,.45);bell(1567.98,0.085,.17,.6);osc(523.25,0,.25,{type:'triangle',vol:.06,wet:.3});}
-    // 連続正解・大問全問正解：上昇アルペジオ＋キラキラ
-    // 連続正解・大問全問正解：正解と同じチャイムに、もう1音（上のド）を足しただけの控えめな上昇
     else if(kind==='combo'){bell(1046.5,0,.15,.45);bell(1318.51,0.08,.14,.45);bell(1567.98,0.16,.14,.6);osc(523.25,0,.3,{type:'triangle',vol:.05,wet:.3});}
-    // 一部正解：やわらかい2音
-    // 一部正解：やわらかい1音（正解より低く短い）
     else if(kind==='partial'){bell(783.99,0,.12,.35);osc(392,0,.25,{type:'triangle',vol:.05,wet:.3});}
-    // 不正解：低く丸い「ぼん・ぼん」（耳に痛くないよう低域を残してこもらせる）
     else if(kind==='wrong'){osc(311,0,0.17,{type:'triangle',vol:.22,lp:900,wet:.2});osc(155.5,0,0.17,{type:'sine',vol:.18,wet:.1});osc(233,0.15,0.32,{type:'triangle',vol:.2,lp:800,slide:208,wet:.25});osc(116.5,0.15,0.32,{type:'sine',vol:.16,wet:.1});}
-    // レッスン完了：ファンファーレ（ド・ミ・ソ → 主和音）＋キラキラ
     else if(kind==='fanfare'||kind==='clear'){
       [[523.25,0],[659.25,.12],[783.99,.24]].forEach(([f,t])=>{pad(f,t,.18,.06);bell(f*2,t,.1,.3);});
       [523.25,659.25,783.99,1046.5].forEach(f=>pad(f,.38,1.1,.05));bell(2093,.38,.12,1.2);bell(1567.98,.38,.1,1);osc(130.81,.38,1.1,{type:'triangle',vol:.12,wet:.3});sparkle(.55,8);}
-    // 今日の目標達成：上昇スケール＋ジャジャーン
     else if(kind==='goal'){[0,2,4,7,9,11].forEach((k,i)=>bell(C[k+2]||2093,i*0.06,.12,.3));[659.25,830.61,987.77,1318.51].forEach(f=>pad(f,.42,1.2,.05));bell(2637,.42,.1,1.2);osc(164.81,.42,1.2,{type:'triangle',vol:.12,wet:.3});sparkle(.6,10);}
     else if(kind==='end'){[783.99,659.25,523.25].forEach((f,i)=>bell(f,i*0.15,.12,.45));}
   }catch(e){}
 }
-// 紙吹雪（目標達成・合格のとき）。動きを減らす設定の端末では出さない
 function confetti(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const cv=document.createElement('canvas'),W=innerWidth,H=innerHeight,dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;
@@ -1717,16 +1606,12 @@ function confetti(){
       if(p.e){g.beginPath();g.ellipse(0,0,p.r*.7,p.r*.5,0,0,7);g.fill();}else g.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);g.restore();});
     if(k<2.2)requestAnimationFrame(step);else cv.remove();})(t0);
 }
-// 画面に触れるたびに音声出力を起こしておく（端末は「操作のあと」でないと音を出させないため）
 function unlockAudio(){if(!soundOn)return;try{const c=ac();if(!c)return;if(c.state!=='running')c.resume();
-  // 無音を一瞬鳴らして出力を確定させる
   const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch(e){}}
 ['pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true,capture:true}));
-// アプリに戻ってきたら出力を再開する
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running'){try{AC.resume();}catch(e){}}});
 function audioState(){if(!(window.AudioContext||window.webkitAudioContext))return'この端末は音声合成に対応していません';if(!AC)return'未使用（最初の操作で準備します）';return{running:'再生できる状態',suspended:'一時停止中（画面に触れると再開します）',closed:'停止',interrupted:'中断'}[AC.state]||AC.state;}
-// ===== 初回起動の案内 =====
-let onb=null;   // {step}
+let onb=null;
 function onbSteps(){return['hello','goal','view'].concat(APPB()?['notify']:[]);}
 function onbHTML(){
   const st=onbSteps(),k=st[onb.step],today=dayKey(new Date()),rc=remindCfg(),pad=n=>String(n).padStart(2,'0');
@@ -1767,12 +1652,9 @@ $('#onb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('#onb').addEventListener('change',e=>{
   if(e.target.id==='onbTime'){const [h,m]=e.target.value.split(':').map(Number);const c=remindCfg();c.h=h||0;c.m=m||0;saveRemind(c);}
 });
-// 初回だけ表示する。すでに解答記録がある人（以前の版からの更新）には出さない
 function maybeOnb(){let done=false;try{done=localStorage.getItem('gdt-onb')==='done';}catch(e){}
   if(done)return;if(Object.keys(P.stats).length){try{localStorage.setItem('gdt-onb','done');}catch(e){}return;}openOnb();}
-// ===== 電卓（試験で使える √ 付き電卓を想定。メモリ M+ M− MR MC つき） =====
 const CALC={ex:'',res:null,mem:0,err:''};
-// 式を安全に計算する（eval は使わず、四則・かっこ・√・二乗だけを解釈する）
 function calcEval(src){
   const t=src.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');let i=0;
   const peek=()=>t[i],eat=c=>{if(t[i]===c){i++;return true;}return false;};
@@ -1805,15 +1687,12 @@ function calcPress(k){
   else if(k==='MR')CALC.ex+=fmtCalc(CALC.mem);
   else if(k==='M+'||k==='M−'){const v=CALC.ex?cur():CALC.res;if(v==null){CALC.err='式を確認してください';}else{CALC.mem+=k==='M+'?v:-v;if(CALC.ex){CALC.res=v;CALC.ex='';}}}
   else{
-    // 計算結果のすぐ後に演算子を押したら、結果（Ans）から続ける
     if(!CALC.ex&&CALC.res!=null&&/^[+−×÷²]$/.test(k))CALC.ex='Ans';
     CALC.ex+=k;}
   $('#calcBody').innerHTML=calcHTML();
 }
 $('#calc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.cclose!=null){closeSheets();return;}if(b.dataset.ck){buzz('tap');calcPress(b.dataset.ck);}});
 
-// ===== 問題に関係する数値表を開く =====
-// 解説の表記（t(9, 0.05)、χ²(9, 0.025)、F(2, 6; 0.05)、K＝1.37、n＝5、N＝36）から表と該当のマスを決める
 function tableFor(text){
   if(/2√|ボーナス|実効寸法|RSS|最悪値法|工程能力|すき間/.test(text))return{tab:'calc',r:-1,c:-1};
   if(/普通幾何公差|JIS B 0419|公差等級/.test(text))return{tab:'gen',r:-1,c:-1};
@@ -1821,7 +1700,6 @@ function tableFor(text){
   if(/Ⓜ|Ⓛ|Ⓟ|Ⓔ|Ⓕ|最大実体|最小実体|突出|包絡|自由状態|理論的に正確/.test(text))return{tab:'mod',r:-1,c:-1};
   return{tab:'sym',r:-1,c:-1};
 }
-// いま表示している問題に合わせて数値表を開く。解答後だけ該当のマスを強調する（解答前は表の種類だけ）
 function openSheetFor(){
   let txt='',rev=false;
   if(view==='drill'&&quiz&&quiz.i<quiz.list.length){const [s,e]=grpRange(quiz.list,quiz.i);const it=quiz.list[s];rev=!!it.checked;
@@ -1841,18 +1719,15 @@ function hlCell(f){
 function celebrateGoal(){setTimeout(()=>{toast(`今日の目標達成。連続${streakInfo().cur}日`);sfx('goal');confetti();},450);}
 const PRAISE=['正解','いいですね','その調子','完璧です','よくできました'];
 const pickPraise=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
-// ===== 設定（音・テーマ・文字サイズは端末ごと、1日の目標は記録と一緒に保存） =====
 let fontScale='1';try{fontScale=localStorage.getItem('gdt-fs')||'1';}catch(e){}
 function applyFont(){document.documentElement.style.setProperty('--fs',fontScale);}
 applyFont();
 let theme='auto';try{theme=localStorage.getItem('qc-workbench-theme')||localStorage.getItem('gdt-theme')||'auto';}catch(e){}
 function applyTheme(){const r=document.documentElement;if(theme==='auto')delete r.dataset.theme;else r.dataset.theme=theme;}
 applyTheme();
-// リマインダー（Android アプリ版だけ。window.GDTApp はアプリ側が用意する）
 const APPB=()=>{try{return window.GDTApp||null;}catch(e){return null;}};
 function remindCfg(){try{return Object.assign({on:false,h:20,m:0},JSON.parse(localStorage.getItem('gdt-remind')||'{}'));}catch(e){return{on:false,h:20,m:0};}}
 function saveRemind(c){try{localStorage.setItem('gdt-remind',JSON.stringify(c));}catch(e){}const b=APPB();if(b)try{b.setReminder(!!c.on,c.h|0,c.m|0);}catch(e){}}
-// 今日の解答数などをアプリ側へ渡す（目標を達成した日は通知しないため）
 function syncNative(){const b=APPB();if(!b)return;try{const st=streakInfo();b.setStatus(dayKey(new Date()),st.today|0,st.goal|0,st.cur|0);}catch(e){}}
 function settingsHTML(){
   const seg=(key,cur,vals)=>`<div class="seg">${vals.map(([v,l])=>`<button data-setk="${key}" data-val="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`;
@@ -1892,13 +1767,11 @@ function settingsHTML(){
     ${H.length>3?`<details class="oldhist"><summary>以前の変更（${H.length-3}件）</summary>${H.slice(3).map(([v,d,t])=>`<div class="hist"><b>v${v}</b><span class="d">${d}</span><span>${esc(t)}</span></div>`).join('')}</details>`:''}</div>
   </div>`;
 }
-// ===== ホーム画面に追加（PWA：Web 版のみ） =====
 let instEvt=null;
 const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}};
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;if($('#setSheet')&&sheetOpen())refreshSettings();});
 window.addEventListener('appinstalled',()=>{instEvt=null;toast('ホーム画面に追加しました');});
-// Service Worker は https の Web 版だけで登録する（Android アプリ・手元のファイルでは登録しない）
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.GDTApp&&location.hostname!=='appassets.androidplatform.net'){
   window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 function pwaRow(){
@@ -1910,10 +1783,8 @@ function pwaRow(){
   return `<div class="srow">${t}ブラウザのメニューから「ホーム画面に追加」または「インストール」を選ぶと、アプリのように起動でき、通信がなくても使えます。</span></div></div>`;
 }
 
-// ===== 更新の確認（GitHub の最新リリースと比べる） =====
 const REPO={page:'https://github.com/kotaooka/gdt-drill',api:'https://api.github.com/repos/kotaooka/gdt-drill/releases/latest'};
 let upd={st:'idle'};
-// "2.0.10" と "2.0.9" のように、数字ごとに大小を比べる
 function cmpVer(a,b){const x=String(a).replace(/^v/,'').split('.').map(Number),y=String(b).replace(/^v/,'').split('.').map(Number);
   for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1;}return 0;}
 function updHTML(){
@@ -1973,7 +1844,6 @@ function syncSoundBtn(){}
 
 syncSoundBtn();
 initStore();syncNative();maybeOnb();
-// アプリ版：起動時にリマインダー設定をアプリ側へ渡し直す
 {const c=remindCfg();if(c.on)saveRemind(c);}
 
 </script>

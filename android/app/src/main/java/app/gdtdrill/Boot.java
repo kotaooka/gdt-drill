@@ -10,10 +10,6 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/**
- * 起動の入口。前回エラーで落ちていなければ、そのまま本体（MainActivity）を開く。
- * 落ちていた場合はエラー内容を表示し、「セーフモードで開く」（通知などの追加機能を使わない）を選べるようにする。
- */
 public class Boot extends Activity implements View.OnClickListener {
     @Override
     protected void onCreate(Bundle b) {

@@ -1,6 +1,3 @@
-// ===== 動く図（資料タブ）：スライダーで値を動かし、公差域と合否の変化を確かめる教材 =====
-// 各教材は {k, h, intro, ctrls:[{id,label,min,max,step,fmt}], modes?, draw(state)→{svg,vb,out}} で定義する。
-// スライダーを動かしても入力欄は作り直さず、図と結果の欄だけを書き換える（ドラッグが途切れないように）。
 const LAB={
  mmc:{mode:'M',d:10.10,r:0.07,ang:40},
  sq:{dx:0.04,dy:0.035},
@@ -14,7 +11,6 @@ const LABS=[
   draw(st){
    const Z=st.mode==='Z',mms=Z?9.9:10.0,lms=10.2,t=Z?0:0.1,d=Math.max(mms,Math.min(lms,st.d)),inSize=st.d>=mms-1e-9&&st.d<=lms+1e-9;
    const bonus=st.mode==='RFS'?0:Math.max(0,d-mms),allow=+(t+bonus).toFixed(3),dev=+(2*st.r).toFixed(3),posOK=dev<=allow+1e-9;
-   // 左：動的公差線図
    const X0=30,X1=170,Y0=150,Y1=26,span=lms-mms,tmax=t+span,X=v=>X0+(v-mms)/span*(X1-X0),Y=v=>Y0-v/(tmax||0.3)*(Y0-Y1);
    let s=`<path class="f-axis" d="M${X0} ${Y0}H${X1+6}M${X0} ${Y0}V${Y1-8}"/>`;
    s+=st.mode==='RFS'?`<path class="g-zone" d="M${X0} ${Y0}V${Y(t)}H${X1}V${Y0}Z"/>`:`<path class="g-zone" d="M${X0} ${Y0}V${Y(t)}L${X1} ${Y(tmax)}V${Y0}Z"/>`;
@@ -22,7 +18,6 @@ const LABS=[
    s+=`<circle cx="${X(d)}" cy="${Y(dev)}" r="4" style="fill:${posOK&&inSize?'var(--ok)':'var(--ng)'}"/><text class="g-ts" x="${X(d)+6}" y="${Y(dev)+4}">偏差</text>`;
    if(inSize)s+=`<text class="g-ts" x="${X(d)-6}" y="${Y(allow)-5}" text-anchor="end">許容</text>`;
    s+=`<text class="g-ts" x="${X0}" y="${Y0+13}" text-anchor="middle">${mms.toFixed(1)}</text><text class="g-ts" x="${X1}" y="${Y0+13}" text-anchor="middle">${lms.toFixed(1)}</text><text class="g-ts" x="${(X0+X1)/2}" y="${Y0+26}" text-anchor="middle">穴の実寸法</text><text class="g-ts" x="${X0+4}" y="${Y1-10}">許される位置度</text>`;
-   // 右：上から見た公差域（円）と穴の中心
    const C=[250,90],S=300,a=st.ang*Math.PI/180,px=C[0]+st.r*S*Math.cos(a),py=C[1]-st.r*S*Math.sin(a);
    s+=`<path class="g-ctr" d="M${C[0]-62} ${C[1]}H${C[0]+62}M${C[0]} ${C[1]-62}V${C[1]+62}"/>`;
    if(t>0)s+=`<circle class="g-zl" cx="${C[0]}" cy="${C[1]}" r="${t/2*S}"/>`;
@@ -69,5 +64,4 @@ function labWidget(L){
 function labHTML(){return `<h2>動く図</h2><p class="note" style="margin-top:0">スライダーを動かすと、図と判定がすぐに変わります。</p>${LABS.map(labWidget).join('')}`;}
 function labRedraw(k){const L=LABS.find(x=>x.k===k);if(!L)return;const r=L.draw(LAB[k]),el=document.getElementById('labfig-'+k);
  if(el)el.innerHTML=`<figure class="qfig q"><svg viewBox="${r.vb}" role="img" aria-label="${esc(L.h)}">${r.svg}</svg></figure>${r.out}`;}
-// 解説から開く教材：分類ごとに対応する教材
 const LABFOR={mmc:'mmc',zero:'mmc',loc:'sq',stack:'st'};

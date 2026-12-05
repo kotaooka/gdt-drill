@@ -1,7 +1,5 @@
-// ===== 記号フラッシュ（14の記号を次々に答えるミニゲーム）と実績（バッジ） =====
-// 記号フラッシュ：記号→名前、名前→記号をランダムにまぜて14問。1問まちがえるごとに3秒を加算し、合計タイムを競う。
 const FLASH_PEN=3;
-let FL=null; // {qs, i, miss, t0, t1, lock, done, best:前回までの自己ベスト}
+let FL=null;
 function flashNew(){
   const keys=shuffle(Object.keys(SYMP));
   const qs=keys.map(k=>{const dir=Math.random()<0.5?'s2n':'n2s',others=shuffle(keys.filter(x=>x!==k)).slice(0,3);return{k,dir,ch:shuffle([k,...others])};});
@@ -35,13 +33,10 @@ function flashAnswer(k){
       const F=P.flash=P.flash||{plays:0};F.plays=(F.plays||0)+1;if(F.best==null||FL.score<F.best)F.best=+FL.score.toFixed(1);if(!FL.miss)F.perfect=true;
       sfx(FL.best==null||FL.score<FL.best?'fanfare':'end');persist();}
     render();return;}
-  // まちがえたら、正解を一瞬見せてから次へ進む
   sfx('wrong');FL.miss++;FL.wrongAt=k;FL.lock=true;render();
   setTimeout(()=>{if(!FL||FL.done)return;FL.lock=false;FL.wrongAt=null;FL.i++;if(FL.i>=FL.qs.length){FL.i--;flashAnswer(FL.qs[FL.i].k);return;}render();},650);
 }
 
-// ----- 実績（バッジ） -----
-// test(P) が true になったときに獲得する。獲得日時は P.badges に残る（記録の書き出しにも含まれる）
 const setDone=sid=>SETS[sid].ids.every(id=>(P.stats[id]||{}).c>0);
 const BADGES=[
  {id:'first',name:'はじめの一歩',desc:'1問解いた',test:()=>Object.keys(P.stats).length>0},
@@ -60,7 +55,6 @@ const BADGES=[
  {id:'streak30',name:'習慣になった',desc:'連続記録30日',test:()=>streakInfo().best>=30},
  {id:'road',name:'ロード完走',desc:'学習ロードの全章を修了',test:()=>PATH.every(ch=>chapDone(ch))},
 ];
-// 新しく獲得した実績を記録し、通知する
 function checkBadges(){
   P.badges=P.badges||{};const got=[];
   for(const b of BADGES){if(P.badges[b.id])continue;let ok=false;try{ok=b.test();}catch(e){}if(ok){P.badges[b.id]=Date.now();got.push(b);}}
@@ -72,15 +66,12 @@ function badgesHTML(){
   return `<h2>実績（${n}／${BADGES.length}）</h2><div class="badges">${BADGES.map(b=>`<div class="badge ${B[b.id]?'on':''}"><div class="bi">${B[b.id]?'★':'☆'}</div><b>${esc(b.name)}</b><span>${esc(b.desc)}</span>${B[b.id]?`<small>${new Date(B[b.id]).toLocaleDateString('ja-JP')}</small>`:''}</div>`).join('')}</div>`;
 }
 
-// ----- 実力診断の結果を画像（PNG）にする -----
-// 上長などに送れるよう、氏名（任意）・日付・総合と分野ごとの正答率・弱い項目を1枚にまとめる
 function diagCanvas(r,n,name){
   const W=1080,pad=64,font=getComputedStyle(document.body).fontFamily||'sans-serif';
   const weak=r.items.filter(o=>o.c<o.n).sort((a,b)=>a.c/a.n-b.c/b.n||b.n-a.n).slice(0,6);
   const code=mock&&mock.code,off=code?46:0,H=560+off+FIELDS.length*84+(weak.length?120+weak.length*52:0)+90;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const C={bg:'#ffffff',ink:'#1c2033',muted:'#5d6378',line:'#d6d9e6',pri:'#3d4a9e',ok:'#276f43',ng:'#b3372a',soft:'#e6e8f6'};
-  // mw を超える文字列は横に縮めて収める（長い氏名・項目名で右端が切れないように）
   const T=(t,x,y,sz,col,wt,al,mw)=>{g.font=`${wt||400} ${sz}px ${font}`;g.fillStyle=col||C.ink;g.textAlign=al||'left';mw?g.fillText(t,x,y,mw):g.fillText(t,x,y);};
   g.fillStyle=C.bg;g.fillRect(0,0,W,H);g.fillStyle=C.pri;g.fillRect(0,0,W,14);
   T('幾何公差ドリル　実力診断の結果',pad,100,44,C.ink,700);

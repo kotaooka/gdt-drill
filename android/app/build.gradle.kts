@@ -4,10 +4,6 @@ plugins {
     id("com.android.application")
 }
 
-// 署名：鍵ファイルとパスワードはリポジトリに入れない。
-//  - GitHub Actions：Secrets から復元した鍵を環境変数で渡す（.github/workflows/android.yml）
-//  - 手元でビルドする場合：android/keystore.properties に storeFile / storePassword / keyAlias / keyPassword を書く（.gitignore 済み）
-// ※ android { } の中では `java` が別の意味になるため、読み込みはここ（外側）で行う
 val ksProps = Properties().also { p ->
     val f = rootProject.file("keystore.properties")
     if (f.exists()) f.inputStream().use { p.load(it) }
@@ -23,7 +19,6 @@ android {
         applicationId = "app.gdtdrill"
         minSdk = 26
         targetSdk = 34
-        // CI から版数を渡す（指定がなければ下の既定値）
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
         versionName = System.getenv("VERSION_NAME") ?: "0.6.7"
     }
@@ -40,12 +35,10 @@ android {
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
-            // 鍵が無いときは署名なしの APK になる（インストールはできない）
             signingConfigs.findByName("shared")?.let { signingConfig = it }
         }
     }
 
-    // Web版のビルド結果（docs/index.html）をそのままアプリに同梱する
     sourceSets {
         getByName("main") {
             assets.srcDir("../../docs")

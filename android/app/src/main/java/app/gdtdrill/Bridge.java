@@ -7,9 +7,6 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.webkit.JavascriptInterface;
 
-/**
- * Web（index.html）から呼ぶアプリ側の機能。JavaScript では window.GDTApp として見える。
- */
 public class Bridge implements Runnable {
     private final Activity act;
 
@@ -17,7 +14,6 @@ public class Bridge implements Runnable {
         this.act = act;
     }
 
-    /** リマインダーのオン／オフと時刻を保存して予約し直す。オンにしたとき、必要なら通知の許可を求める */
     @JavascriptInterface
     public void setReminder(boolean on, int h, int m) {
         try {
@@ -29,7 +25,6 @@ public class Bridge implements Runnable {
         }
     }
 
-    /** 今日の解答数・目標・連続日数を保存する（通知を出すかどうかの判断に使う） */
     @JavascriptInterface
     public void setStatus(String day, int today, int goal, int streak) {
         try {
@@ -39,7 +34,6 @@ public class Bridge implements Runnable {
         }
     }
 
-    /** 通知が許可されているか（Android の設定でオフにされていれば false） */
     @JavascriptInterface
     public boolean notifAllowed() {
         try {
@@ -50,7 +44,6 @@ public class Bridge implements Runnable {
         }
     }
 
-    /** 動作確認用：いますぐ通知を1件出す */
     @JavascriptInterface
     public void testNotify() {
         try {
@@ -59,11 +52,6 @@ public class Bridge implements Runnable {
         }
     }
 
-    /**
-     * 実力診断の結果の画像（PNG、Base64）を保存する。戻り値は画面に出すメッセージ。
-     * Android 10 以降は「ピクチャ／幾何公差ドリル」に保存（権限は不要）。
-     * Android 8〜9 はアプリ専用の画像フォルダに保存する（ストレージの権限を求めないため）。
-     */
     @JavascriptInterface
     public String saveImage(String base64, String fileName) {
         try {
@@ -75,7 +63,6 @@ public class Bridge implements Runnable {
                 v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "image/png");
                 v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
                         android.os.Environment.DIRECTORY_PICTURES + "/幾何公差ドリル");
-                // 書き込みが終わるまでは他のアプリから見えないようにし、失敗したら登録を消す（0 バイトの画像を残さない）
                 v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1);
                 android.content.ContentResolver cr = act.getContentResolver();
                 android.net.Uri uri = cr.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
@@ -106,7 +93,6 @@ public class Bridge implements Runnable {
         }
     }
 
-    /** UI スレッドで通知の許可を求める（Android 13 以降） */
     @Override
     public void run() {
         if (Build.VERSION.SDK_INT >= 33

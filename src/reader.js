@@ -1,12 +1,9 @@
-// ===== 記入枠を読む（資料タブ）：公差記入枠を組むと、意味・公差域・データム・Ⓜ・測り方と、不適切な指示を返す =====
-// 規格の本文は転載せず、JIS B 0021（ISO 1101 系）の考え方を自分の言葉で書く。ASME と違う点は「注意」で示す。
 const RD={feat:'hole',sym:'pos',tol:'0.1',dia:true,m:false,d1:'A',d2:'B',d3:'C',mms:'10.0',lms:'10.2'};
 const RD_FEAT=[['plane','平面'],['hole','穴'],['shaft','軸'],['slot','溝の幅'],['surf','曲面']];
 const RD_SYMS=['str','flat','circ','cyl','lprof','sprof','par','perp','ang','pos','coax','sym','run','trun'];
 const RD_DATS=['—','A','B','C','A-B','A(M)','B(M)','C(M)'];
 const RD_GRP={str:'form',flat:'form',circ:'form',cyl:'form',lprof:'prof',sprof:'prof',par:'orient',perp:'orient',ang:'orient',pos:'loc',coax:'loc',sym:'loc',run:'run',trun:'run'};
 const RD_GNAME={form:'形状公差',prof:'輪郭度',orient:'姿勢公差',loc:'位置公差',run:'振れ公差'};
-// 測り方の例（代表的なもの。実際はデータムの設定方法と測定の不確かさを含めて決める）
 const RD_MEAS={
  str:['表面の線：定盤とダイヤルゲージ、またはナイフエッジ・すき間で測る','軸線（φ付き）：3次元測定機で断面の中心を求めて評価する。真円度測定機の円筒度の機能でも求められる'],
  flat:['定盤の上で3点支持し、ダイヤルゲージで面を走査する（最大−最小は目安。正しくは最小領域で評価）','3次元測定機で多点を取り、最小領域平面で評価する','小さな精密面は、オプチカルフラットの干渉じまでも見られる'],
@@ -30,7 +27,6 @@ function rdDlist(){return rdDats().filter(d=>d!=='—');}
 function rdTolText(){return (RD.dia?'φ':'')+(RD.tol||'?')+(RD.m?'(M)':'');}
 const rdInternal=()=>RD.feat==='hole'||RD.feat==='slot';
 const rdSize=()=>RD.feat==='hole'||RD.feat==='shaft'||RD.feat==='slot';
-// 規制する対象（表面か、軸線・中心平面か）
 function rdTarget(){
   const s=RD.sym,f=RD.feat,surfOnly=['circ','cyl','lprof','sprof','run','trun'].includes(s);
   if(f==='plane')return s==='run'||s==='trun'?'この端面（データム軸線に直角な面）':'この面';if(f==='surf')return 'この曲面';
@@ -63,13 +59,11 @@ function rdZone(){
   }
   return '';
 }
-// 不適切な指示の指摘：[重さ 'ng'|'warn', 内容]
 function rdIssues(){
   const s=RD.sym,g=RD_GRP[s],f=RD.feat,d=rdDats(),D=rdDlist(),t=rdNum(RD.tol),out=[];
   const ng=x=>out.push(['ng',x]),warn=x=>out.push(['warn',x]);
   if(t==null||t<0)ng('公差値が数値になっていない。');
   if(t===0&&!RD.m)ng('公差値0は、Ⓜ（または Ⓛ）と組み合わせたゼロ幾何公差のときだけ使える。Ⓜ なしの0は、形体を完全な形・位置に作れという意味になり、製作も検査もできない。');
-  // データムの有無
   if(g==='form'&&D.length)ng(`${SYMN[s]}は形状公差なので、データムを書かない。データムに対する向きまで規制したいなら、${s==='flat'?'平行度・直角度':'姿勢公差'}を使う。`);
   if((g==='orient'||g==='run'||s==='coax'||s==='sym')&&!D.length)ng(`${SYMN[s]}にはデータムが必要。何に対して${g==='run'?'回転させるか':'の関係か'}が決まらない。`);
   if(s==='pos'&&!D.length)warn('データムのない位置度は、穴どうしの位置関係（パターン）だけを規制し、部品の外形に対する位置は規制しない（JIS B 0021・JIS B 0025の考え方）。ISO 1101:2017・ISO 5458:2018では、パターンとして1つにまとめるならCZを明記する。外形に対する位置が必要ならデータムを付ける。ASMEは原則としてデータムを付ける。');
@@ -77,23 +71,19 @@ function rdIssues(){
   const base=D.map(x=>x.replace('(M)','')),dup=base.some((x,i)=>base.indexOf(x)!==i||(x==='A-B'&&base.some(y=>y==='A'||y==='B')));
   if(dup)ng('同じデータムが2回出てくる。1つの文字は1つの区画にだけ書く。');
   if(g==='orient'&&D.length===3)warn('姿勢公差は向き（回転）だけを規制するので、第3次データムまで要ることは少ない。位置を決めたいなら位置度か輪郭度を使う。');
-  // φ の付け方
   if(RD.dia&&['flat','circ','cyl','run','trun','sym','lprof','sprof'].includes(s))ng(`${SYMN[s]}の公差域は円筒ではない（${s==='circ'||s==='cyl'||s==='run'||s==='trun'?'半径の差で決まる':s==='lprof'||s==='sprof'?'輪郭に沿った帯の':'平行2平面の'}公差域）ので、φを付けない。`);
   if(RD.dia&&(f==='plane'||f==='slot'||f==='surf')&&['str','par','perp','ang','pos','coax'].includes(s))ng('平面・幅の中心平面の公差域は2平面なので、φを付けない。φは穴・軸の軸線のように、円筒の公差域にするときだけ付ける。');
   if(!RD.dia&&s==='coax')ng('同軸度の公差域は円筒なので、公差値にφを付ける。');
   if(!RD.dia&&s==='pos'&&(f==='hole'||f==='shaft'))warn('穴・軸の位置度でφを付けないと、指示線の方向だけの2平面の公差域になる。全方向に同じだけ許すならφを付ける。');
-  // Ⓜ の付け方
   if(RD.m&&!rdSize())ng('Ⓜ はサイズ形体（穴・軸・溝などの幅）にだけ使える。平面や曲面には最大実体寸法がないので、Ⓜ を付けられない。');
   if(RD.m&&['circ','cyl','lprof','sprof','run','trun'].includes(s))ng(`${SYMN[s]}には Ⓜ を使えない（表面そのものを規制する特性なので、サイズによるボーナスの考え方が当てはまらない）。`);
   if(RD.m&&s==='str'&&!RD.dia&&(f==='hole'||f==='shaft'))ng('φのない真直度は表面の線を規制するので、Ⓜ を付けられない。Ⓜ を使うなら、寸法線の延長上に指示してφを付け、軸線の真直度にする。');
   if(g==='run'&&D.some(x=>/\(M\)/.test(x)))ng('振れ公差は、データム軸線のまわりに実際に回して測るので、データムに Ⓜ を付けない（ASMEもデータムはRMBに限る）。');
-  // 形体と記号の組合せ
   if((f==='plane'||f==='slot')&&['circ','cyl','coax'].includes(s))ng(`${SYMN[s]}は円筒・円すいなどの回転形体に使う。${f==='plane'?'平面':'溝の幅'}には使えない。`);
   if(f==='slot'&&(s==='run'||s==='trun'))ng(`${SYMN[s]}は回転形体の表面か、軸の端面に使う。溝の幅には使えない。`);
   if((f==='hole'||f==='shaft')&&s==='flat')ng('円筒の面に平面度は使えない。円筒の形なら円筒度、断面の丸さなら真円度を使う。');
   if((f==='hole'||f==='shaft')&&s==='sym')warn('対称度は幅の中心平面に使う。穴・軸の中心のずれなら、位置度か同軸度を使う。');
   if(f==='surf'&&!['lprof','sprof','run','trun'].includes(s))warn('曲面には、ふつう線の輪郭度・面の輪郭度を使う（円すい面の振れは除く）。');
-  // ASME との違い
   if(s==='coax'||s==='sym')warn(`ASME Y14.5-2018では${s==='coax'?'同心度（同軸度）':'対称度'}の記号が廃止された。ASMEの図面では位置度・輪郭度・振れで指示する。`);
   if(RD.m&&s==='pos'&&D.some(x=>/\(M\)/.test(x)))warn('データムにも Ⓜ を付けたので、データム形体が最大実体寸法から離れた分だけ、パターン全体がずれてよい（データムシフト）。機能ゲージでは自然に表れるが、3次元測定機では別に考える。');
   return out;
@@ -151,7 +141,6 @@ function readerHTML(){
   </div>
   <div id="rdout">${rdOut()}</div>`;
 }
-// 形体を変えたときに、よくある組合せに寄せる（穴・軸は φ を付け、平面・曲面は外す）
 function rdSet(k,v){
   if(k==='dia'||k==='m'){RD[k]=!RD[k];return;}
   RD[k]=v;

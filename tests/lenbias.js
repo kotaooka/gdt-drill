@@ -1,4 +1,3 @@
-// 「一番長い選択肢を選ぶ」戦略の期待正答率（同じ長さは等分）と、「一番短い」戦略、否定形設問の割合
 const fs=require('fs');
 eval(fs.readFileSync(__dirname+'/../src/bank.js','utf8')+';globalThis.KB=KB;');
 let L=0,S=0,neg=0;

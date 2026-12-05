@@ -15,13 +15,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-/**
- * 毎日のリマインダー通知。
- * ・設定（オン／オフ、時刻）と今日の解答状況は、Web 側から Bridge 経由で SharedPreferences に保存される。
- * ・指定時刻に、今日の目標をまだ達成していなければ通知する（達成済みなら通知しない）。
- * ・通知を出したら翌日の同時刻を予約し直す。端末の再起動後も予約し直す。
- * ・正確なアラームの権限は不要な setAndAllowWhileIdle を使う（数分程度ずれることがある）。
- */
 public class Reminder extends BroadcastReceiver {
     static final String PREFS = "gdt";
     static final String CHANNEL = "daily";
@@ -65,7 +58,6 @@ public class Reminder extends BroadcastReceiver {
         nm.notify(1, n);
     }
 
-    /** 設定に従って次回の通知を予約する（オフなら予約を取り消す） */
     static void schedule(Context ctx) {
         SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);

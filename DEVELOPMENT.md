@@ -143,3 +143,56 @@ Web 版（GitHub Pages）は、`docs/index.html` を push した時点で更新�
 ## ライセンス
 
 [MIT License](LICENSE)。問題・解説・図も同じライセンスで公開しています（規格の本文や図は含みません）。
+
+## コードの根拠（規格・資料）
+
+コードの各所が依っている規格・表・資料。`` の中はその根拠を使う宣言。
+
+### `android/app/src/main/java/app/gdtdrill/MainActivity.java`
+
+- `public class MainActivity extends Activity {`：同梱した index.html を WebView で表示するだけのアクティビティ。 assets を https://appassets.androidplatform.net/assets/ として配信し、 通常のWebページと同じオリジンで localStorage（進捗の保存）が確実に動くようにしている。
+
+### `src/bank.js`
+
+- `['iso','JIS B 0021:1998が一致規格として対応する国際規格はどれか。',['ISO/DIS 1101:1996','IS`：--- ISO 1101:2017 との違い ---
+- `['asme','ASME Y14.5のRule #1の内容として正しいものはどれか。',['サイズ形体はMMSの完全形状の境界を超えない（`：--- ASME Y14.5 との違い ---
+
+### `src/figs.js`
+
+- `function fcfMulti(o,x,y){`：複数段の公差記入枠。composite は記号を1つにして全段にまたがせる（ASME の複合位置度など）。
+
+### `src/formulas.js`
+
+- `const FORMULAS = [`：===== 公式集（資料タブ） =====
+
+### `src/gen.js`
+
+- `g_gen0419:{cat:'size',nocalc:false,f(){`：普通幾何公差（JIS B 0419）
+- `g_guard:{cat:'meas',nocalc:true,f(){`：測定の不確かさを考えた判定（ISO 14253-1 の既定の考え方。片側の特性）
+
+### `src/lab.js`
+
+- `const LAB={`：===== 動く図（資料タブ）：スライダーで値を動かし、公差域と合否の変化を確かめる教材 =====
+
+### `src/reader.js`
+
+- `const RD={feat:'hole',sym:'pos',tol:'0.1',dia:true,m:false,d1:'A',d2:'`：===== 記入枠を読む（資料タブ）：公差記入枠を組むと、意味・公差域・データム・Ⓜ・測り方と、不適切な指示を返す =====
+- `const RD={feat:'hole',sym:'pos',tol:'0.1',dia:true,m:false,d1:'A',d2:'`：規格の本文は転載せず、JIS B 0021（ISO 1101 系）の考え方を自分の言葉で書く。ASME と違う点は「注意」で示す。
+- `if(s==='coax'||s==='sym')warn(`ASME Y14.5-2018では${s==='coax'?'同心度（同軸度）`：ASME との違い
+
+### `src/res.js`
+
+- `const APP = {`：===== バージョン情報と資料（規格・早見表） =====
+- `const B0419 = [`：普通幾何公差（JIS B 0419:1991）。値は三木プーリの抜粋（上のリンク）と照合した
+- `const QREF = [`：早見表（資料タブ・問題画面のシート）
+
+### `src/syllabus.js`
+
+- `const SYL_VER = '試作版2026-10-07';`：===== 出題範囲（作成者が JIS の幾何公差関連規格をもとに決めた項目）と問題の対応 =====
+
+### `src/template.html`
+
+- `let practiceSub='drill',resSub='tables';`：下部ナビの「演習」「資料」で前回開いていた画面
+- `const A=(t,u)=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)`：===== 資料 =====
+- `function refLine(cat){`：解説の下に出す「関連規格」の1行。タップで資料タブの該当分野へ移動する
+- `function openRes(cat){`：演習・模試の状態は保ったまま資料タブへ移り、該当分野の行を強調する（タブで戻れば続きから）

@@ -1,10 +1,7 @@
-# 計算問題の正解を、問題文の数値から独立に計算し直して照合する（tests/test.js の後に実行）
-# 使い方（リポジトリ直下で）: python tests/verify.py
 import json, math, re, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent
 S = json.load(open(ROOT / 'samples.json', encoding='utf8'))
 num = lambda s: float(s.replace('−', '-'))
-# 普通幾何公差（JIS B 0419:1991）。res.js とは別に書き、表の写し間違いも検出する
 B0419 = {
     '真直度・平面度': ([10, 30, 100, 300, 1000, 3000], {'H': [0.02, 0.05, 0.1, 0.2, 0.3, 0.4], 'K': [0.05, 0.1, 0.2, 0.4, 0.6, 0.8], 'L': [0.1, 0.2, 0.4, 0.8, 1.2, 1.6]}),
     '直角度': ([100, 300, 1000, 3000], {'H': [0.2, 0.3, 0.4, 0.5], 'K': [0.4, 0.6, 0.8, 1], 'L': [0.6, 1, 1.5, 2]}),
@@ -27,7 +24,6 @@ for o in S:
             g = re.search(r'位置度 ?φ([\d.]+)、許容 ?φ([\d.]+) ?→ ?(合格|不合格)', a)
             ok = abs(float(g.group(1)) - v) <= 0.0006 and abs(float(g.group(2)) - t) <= 1e-9 and ((g.group(3) == '合格') == (round(v, 3) <= round(t, 3)))
         elif i == 'g_bonus':
-            # 公差値は問題の図（公差記入枠）にある
             hole = q.startswith('穴'); D = float(re.search(r'φ(\d+) ?', q).group(1)); d = float(re.search(r'実寸法は ?φ([\d.]+)', q).group(1))
             t = float(re.search(r'φ([\d.]+)\(M\)', o['fig'][1]['tol']).group(1))
             ok = abs(float(a) - (t + (d - D if hole else D - d))) <= 0.0006 and (d >= D if hole else d <= D)
