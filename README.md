@@ -1,11 +1,25 @@
-# 幾何公差ドリル（gdt-drill）
+<div align="center">
 
-図面の幾何公差（GD&T）を、スマートフォンで毎日少しずつ学べる学習アプリです。JIS B 0021 を主軸に、記号・データム・位置度・最大実体公差方式から、検図・測定・海外の図面（ISO・ASME）まで扱います。ブラウザで使う Web 版と、Android アプリ版があります。無料で、広告もありません。
+<img src="docs/icons/icon-512.png" width="112" alt="">
 
-**[▶ Web 版を開く](https://kotaooka.github.io/gdt-drill/)**　｜　**[⬇ Android アプリ（APK）をダウンロード](https://github.com/kotaooka/gdt-drill/releases/latest)**
+<h1>幾何公差ドリル（gdt-drill）</h1>
 
-- **記録はこの端末の中だけに保存し、この端末の外には送りません**
-- 画面の字体（BIZ UDPゴシック・IBM Plex Mono）は Google Fonts から読み込むため、開いたときに Google のサーバーへ接続します
+<p><b>図面の幾何公差（GD&T）を、スマートフォンで毎日少しずつ学べる学習アプリです。</b><br>
+JIS B 0021 を主軸に、記号・データム・位置度・最大実体公差方式から、検図・測定・海外の図面（ISO・ASME）まで扱います。ブラウザで使う Web 版と、Android アプリ版があります。無料で、広告もありません。</p>
+
+<p>
+<a href="https://kotaooka.github.io/gdt-drill/"><b>Web 版を開く</b></a> ·
+<a href="https://github.com/kotaooka/gdt-drill/releases/latest"><b>Android アプリ（APK）</b></a> ·
+<a href="https://kotaooka.github.io/qc-workbench/"><b>QC Workbench</b></a> ·
+<a href="#特長"><b>特長</b></a>
+</p>
+
+<p>
+<a href="https://github.com/kotaooka/gdt-drill/releases/latest"><img src="https://img.shields.io/github/v/release/kotaooka/gdt-drill?style=flat&color=3D4A9E" alt="Release"></a>
+<a href="https://github.com/kotaooka/gdt-drill/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/kotaooka/gdt-drill/test.yml?branch=main&style=flat&label=tests" alt="tests"></a>
+<img src="https://img.shields.io/badge/Android-APK-3D4A9E?style=flat" alt="Android APK">
+<a href="LICENSE"><img src="https://img.shields.io/github/license/kotaooka/gdt-drill?style=flat&color=3D4A9E" alt="License"></a>
+</p>
 
 <p>
 <img src="screenshots/home.png" width="180" alt="ホーム画面：今日の目標、連続記録、今日の復習">
@@ -13,6 +27,11 @@
 <img src="screenshots/lab.png" width="180" alt="動く図：穴の実寸法を動かすと、Ⓜ のボーナス公差と合否が変わる">
 <img src="screenshots/reader.png" width="180" alt="記入枠を読む：組んだ公差記入枠の意味と、不適切な指示の指摘">
 </p>
+
+</div>
+
+- **記録はこの端末の中だけに保存し、この端末の外には送りません**
+- 画面の字体（BIZ UDPゴシック・IBM Plex Mono）は Google Fonts から読み込むため、開いたときに Google のサーバーへ接続します
 
 ## 特長
 
